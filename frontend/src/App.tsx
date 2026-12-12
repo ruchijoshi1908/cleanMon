@@ -1,9 +1,8 @@
 import { AnimatePresence } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Navigation } from './components/Navigation'
 import { CollectionPage } from './pages/CollectionPage'
 import { DashboardPage } from './pages/DashboardPage'
-import { ExplorePage } from './pages/ExplorePage'
 import { LeaderboardPage } from './pages/LeaderboardPage'
 import { LandingPage } from './pages/LandingPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -11,6 +10,11 @@ import { LoadingScreen } from './components/LoadingScreen'
 import type { GameScreen } from './types/game'
 import './App.css'
 import './Game.css'
+
+const ExplorePage = lazy(async () => {
+  const module = await import('./pages/ExplorePage')
+  return { default: module.ExplorePage }
+})
 
 function App() {
   const [isLoading, setIsLoading] = useState(true)
@@ -26,7 +30,11 @@ function App() {
       case 'landing':
         return <LandingPage onNavigate={setScreen} />
       case 'explore':
-        return <ExplorePage onNavigate={setScreen} />
+        return (
+          <Suspense fallback={<div className="game-page map-loading-route" role="status">Loading the field map…</div>}>
+            <ExplorePage onNavigate={setScreen} />
+          </Suspense>
+        )
       case 'collection':
         return <CollectionPage />
       case 'leaderboard':

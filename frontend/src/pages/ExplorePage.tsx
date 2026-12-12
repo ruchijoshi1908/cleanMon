@@ -1,40 +1,315 @@
-import { ArrowLeft, Compass, Construction, MapPin, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  Check,
+  CircleHelp,
+  Compass,
+  Footprints,
+  Leaf,
+  LocateFixed,
+  MapPin,
+  Navigation,
+  RotateCcw,
+  ShieldAlert,
+  Sparkles,
+  Target,
+  X,
+  Zap,
+} from 'lucide-react'
 import { Button } from '../components/Button'
 import { DemoNotice } from '../components/DemoNotice'
-import type { GameScreen } from '../types/game'
+import { InteractiveGameMap } from '../components/InteractiveGameMap'
+import { MonsterSprite } from '../components/MonsterSprite'
+import {
+  demoMapCenter,
+  demoMapMissions,
+  demoMonsters,
+} from '../store/demoGameData'
+import type { DemoHotspot, DemoRestoredZone, GameMapSelection, GameScreen, MapCoordinates } from '../types/game'
 
 interface ExplorePageProps {
   onNavigate: (screen: GameScreen) => void
 }
 
+type GeolocationStatus = 'idle' | 'requesting' | 'located' | 'denied' | 'unavailable' | 'unsupported' | 'error'
+
 export function ExplorePage({ onNavigate }: ExplorePageProps) {
+  const [selectedItem, setSelectedItem] = useState<GameMapSelection | null>(null)
+  const [locationStatus, setLocationStatus] = useState<GeolocationStatus>('idle')
+  const [locationMessage, setLocationMessage] = useState('')
+  const [playerLocation, setPlayerLocation] = useState<MapCoordinates | null>(null)
+  const [demoPosition, setDemoPosition] = useState<MapCoordinates | null>(null)
+  const [mapRetryToken, setMapRetryToken] = useState(0)
+
+  function requestPlayerLocation() {
+    if (!navigator.geolocation) {
+      setLocationStatus('unsupported')
+      setLocationMessage('Location is not available in this browser. You can still explore the demo map.')
+      return
+    }
+
+    setLocationStatus('requesting')
+    setLocationMessage('Your browser will ask for permission. Your location is requested once, not tracked.')
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPlayerLocation([position.coords.longitude, position.coords.latitude])
+        setLocationStatus('located')
+        setLocationMessage('Your location was shared once. Continuous tracking is off.')
+      },
+      (error) => {
+        setPlayerLocation(null)
+        if (error.code === error.PERMISSION_DENIED) {
+          setLocationStatus('denied')
+          setLocationMessage('Location permission was denied. The demo map is still available without GPS.')
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          setLocationStatus('unavailable')
+          setLocationMessage('Your location could not be determined. Try again later or continue without GPS.')
+        } else if (error.code === error.TIMEOUT) {
+          setLocationStatus('unavailable')
+          setLocationMessage('The location request timed out. Try again or continue without GPS.')
+        } else {
+          setLocationStatus('error')
+          setLocationMessage('There was a problem requesting location. Try again or continue without GPS.')
+        }
+      },
+      { enableHighAccuracy: false, maximumAge: 30_000, timeout: 12_000 },
+    )
+  }
+
+  function moveDemoRanger(longitudeOffset: number, latitudeOffset: number) {
+    setDemoPosition((currentPosition) => {
+      const [longitude, latitude] = currentPosition ?? demoMapCenter
+      return [longitude + longitudeOffset, latitude + latitudeOffset]
+    })
+  }
+
+  function clearDemoMovement() {
+    setDemoPosition(null)
+  }
+
   return (
     <div className="game-page">
       <DemoNotice />
-      <section className="explore-placeholder">
-        <div className="placeholder-map" aria-hidden="true">
-          <div className="map-grid" />
-          <span className="map-path map-path--one" />
-          <span className="map-path map-path--two" />
-          <span className="map-grove grove--one">♧</span>
-          <span className="map-grove grove--two">♧</span>
-          <span className="map-grove grove--three">♧</span>
-          <span className="map-location"><MapPin size={19} /></span>
-          <span className="map-compass"><Compass size={24} /></span>
-          <span className="map-tag">MOCK FIELD VIEW</span>
+      <div className="map-page-heading">
+        <div>
+          <p className="game-kicker"><span className="live-dot" /> FIELD EXPLORER · SIMULATED OVERLAYS</p>
+          <h1>Find your next <span>wild.</span></h1>
+          <p className="game-subtitle">A living map for curious rangers. Demo pins are fictional—not real waste reports or cleanup locations.</p>
         </div>
-        <div className="placeholder-content">
-          <span className="placeholder-icon"><Construction size={23} /></span>
-          <p className="game-kicker">NEXT UP · PHASE 3</p>
-          <h1>Your next great<br /><span>outing awaits.</span></h1>
-          <p>The real-world map, nearby discoveries, and GPS-powered exploration will appear here in Phase 3. For now, this is a preview only—no location is requested or tracked.</p>
-          <div className="placeholder-actions">
-            <Button onClick={() => onNavigate('home')} variant="secondary"><ArrowLeft size={15} /> Back to home</Button>
-            <button className="text-link" onClick={() => onNavigate('collection')}><Sparkles size={15} /> Browse the field guide</button>
+        <div className="map-heading-badge"><Compass size={17} /><span><strong>FIELD VIEW</strong><small>MapLibre · OpenStreetMap</small></span></div>
+      </div>
+
+      <div className="map-layout">
+        <section className="map-main-column" aria-label="Game map">
+          <div className="map-toolbar">
+            <div className="map-toolbar-label"><span className="map-live-indicator" /> EXPLORATION ZONE <span className="toolbar-divider" /> FICTIONAL DEMO</div>
+            <Button
+              className="location-button"
+              variant="secondary"
+              onClick={requestPlayerLocation}
+              disabled={locationStatus === 'requesting'}
+              aria-busy={locationStatus === 'requesting'}
+            >
+              <LocateFixed size={15} />
+              {locationStatus === 'requesting' ? 'Requesting…' : playerLocation ? 'Refresh my location' : 'Use my location'}
+            </Button>
           </div>
-        </div>
+
+          <InteractiveGameMap
+            key={mapRetryToken}
+            playerLocation={playerLocation}
+            demoPosition={demoPosition}
+            onSelect={setSelectedItem}
+            onRetry={() => setMapRetryToken((token) => token + 1)}
+          />
+
+          <div className={`location-message location-message--${locationStatus}`} role="status" aria-live="polite">
+            <LocateFixed size={14} />
+            <span>
+              {locationMessage || 'Your browser will ask before sharing a one-time location. No background tracking.'}
+            </span>
+            {(locationStatus === 'denied' || locationStatus === 'unavailable' || locationStatus === 'error') && (
+              <button type="button" onClick={requestPlayerLocation}>Try again</button>
+            )}
+          </div>
+
+          <div className="map-legend" aria-label="Map marker legend">
+            <span className="map-legend-title">FIELD GUIDE</span>
+            <LegendItem className="legend--new" label="New report" />
+            <LegendItem className="legend--confirmed" label="Confirmed" />
+            <LegendItem className="legend--severe" label="Severe" />
+            <LegendItem className="legend--raid" label="Raid boss" />
+            <LegendItem className="legend--restored" label="Restored zone" />
+            <LegendItem className="legend--monster" label="Monster" />
+            <LegendItem className="legend--player" label="Your location" />
+          </div>
+        </section>
+
+        <aside className="map-side-column" aria-label="Explorer tools and field notes">
+          <SelectionPanel selection={selectedItem} onClose={() => setSelectedItem(null)} />
+          <section className="map-side-card map-missions-card">
+            <div className="map-side-heading">
+              <span className="map-side-icon"><Target size={16} /></span>
+              <span><small>DEMO QUESTS</small><strong>Field missions</strong></span>
+              <span className="simulated-pill">SIMULATED</span>
+            </div>
+            <div className="map-mission-list">
+              {demoMapMissions.map((mission) => {
+                const MissionIcon = mission.id === 'map-canopy' ? MapPin : mission.id === 'field-guide' ? BookOpen : ShieldAlert
+                const isComplete = mission.progress >= mission.total
+                return (
+                  <div className="map-mission" key={mission.id}>
+                    <span className={`map-mission-icon ${mission.id === 'safe-report' ? 'map-mission-icon--safe' : ''}`}><MissionIcon size={15} /></span>
+                    <span className="map-mission-copy"><strong>{mission.title}</strong><small>{mission.detail}</small><i><b style={{ width: `${(mission.progress / mission.total) * 100}%` }} /></i></span>
+                    <span className="map-mission-reward">{isComplete ? <Check size={13} /> : <><Zap size={11} /> {mission.reward}</>}</span>
+                  </div>
+                )
+              })}
+            </div>
+            <p className="mission-demo-footnote">Progress and rewards are example values only.</p>
+          </section>
+
+          <section className="map-side-card map-restore-card">
+            <div className="map-side-heading">
+              <span className="map-side-icon map-side-icon--restore"><Leaf size={16} /></span>
+              <span><small>GROWING BACK</small><strong>Restored zones</strong></span>
+              <span className="restore-count">02</span>
+            </div>
+            <p>Green markers show fictional areas marked as restored. Select one to read its demo field note.</p>
+          </section>
+
+          <section className="desktop-demo-controls" aria-label="Simulated demo movement controls">
+            <div className="demo-controls-heading">
+              <span className="demo-mode-chip"><Sparkles size={12} /> DEMO MODE</span>
+              {demoPosition && <button type="button" className="demo-reset" onClick={clearDemoMovement}><RotateCcw size={12} /> Reset</button>}
+            </div>
+            <p>This moves a simulated ranger marker only. It is not GPS and never changes your shared location.</p>
+            {!demoPosition ? (
+              <Button variant="secondary" className="start-demo-move" onClick={() => setDemoPosition(demoMapCenter)}>
+                <Footprints size={15} /> Start demo walk
+              </Button>
+            ) : (
+              <div className="demo-dpad" aria-label="Move simulated ranger">
+                <button type="button" className="dpad-up" aria-label="Move demo ranger north" onClick={() => moveDemoRanger(0, 0.0007)}><ArrowUp size={15} /></button>
+                <button type="button" className="dpad-left" aria-label="Move demo ranger west" onClick={() => moveDemoRanger(-0.0007, 0)}><ArrowLeft size={15} /></button>
+                <span className="dpad-center"><Navigation size={14} /></span>
+                <button type="button" className="dpad-right" aria-label="Move demo ranger east" onClick={() => moveDemoRanger(0.0007, 0)}><ArrowRight size={15} /></button>
+                <button type="button" className="dpad-down" aria-label="Move demo ranger south" onClick={() => moveDemoRanger(0, -0.0007)}><ArrowDown size={15} /></button>
+              </div>
+            )}
+            {demoPosition && <span className="demo-walk-status"><span /> SIMULATED POSITION · NOT GPS</span>}
+          </section>
+
+          <p className="map-safety-note"><ShieldAlert size={14} /> Never touch or approach waste. Suspected hazardous waste is remote-report only.</p>
+        </aside>
+      </div>
+
+      <section className="map-safety-banner" aria-label="Safety notice">
+        <CircleHelp size={15} />
+        <span><strong>Play safe, ranger.</strong> Markers are fictional examples. Never touch, collect, or approach waste. Suspected hazardous waste (Toxigon) is remote-report only.</span>
       </section>
-      <div className="placeholder-guard"><MapPin size={15} /> Explore is a Phase 3 placeholder · GPS and maps are not active</div>
+      <div className="map-back-link">
+        <Button onClick={() => onNavigate('home')} variant="quiet"><ArrowLeft size={14} /> Back to home</Button>
+        <span>Map tiles © OpenStreetMap contributors</span>
+      </div>
+    </div>
+  )
+}
+
+function LegendItem({ className, label }: { className: string; label: string }) {
+  return <span className="map-legend-item"><i className={className} />{label}</span>
+}
+
+function SelectionPanel({ selection, onClose }: { selection: GameMapSelection | null; onClose: () => void }) {
+  if (!selection) {
+    return (
+      <section className="map-selection-card map-selection-card--empty" aria-live="polite">
+        <span className="selection-empty-icon"><MapPin size={19} /></span>
+        <p className="map-card-kicker">FIELD NOTES</p>
+        <h2>Choose a marker</h2>
+        <p>Select a demo hotspot, creature, or restored area to open its field note.</p>
+        <span className="selection-help"><Sparkles size={12} /> Pin points are all fictional examples</span>
+      </section>
+    )
+  }
+
+  return (
+    <section className="map-selection-card" aria-live="polite">
+      <button className="selection-close" type="button" aria-label="Close field note" onClick={onClose}><X size={15} /></button>
+      {selection.kind === 'hotspot' && <HotspotDetails hotspot={selection.item} />}
+      {selection.kind === 'monster' && <MonsterDetails monsterId={selection.item.id} />}
+      {selection.kind === 'restored' && <RestoredDetails zone={selection.item} />}
+    </section>
+  )
+}
+
+function HotspotDetails({ hotspot }: { hotspot: DemoHotspot }) {
+  const monster = demoMonsters.find((entry) => entry.id === hotspot.monsterId)
+  const isHazardous = hotspot.monsterId === 'toxigon'
+  return (
+    <>
+      <div className="map-card-kicker"><span className={`map-status-dot map-status-dot--${hotspot.severityLevel}`} /> FICTIONAL WASTE HOTSPOT</div>
+      <div className="map-info-monster">
+        {monster && <MonsterSprite variant={monster.color} />}
+        <div><h2>{hotspot.name}</h2><span className={`map-status-pill map-status-pill--${hotspot.severityLevel}`}>{hotspot.status}</span></div>
+      </div>
+      <dl className="map-details-list">
+        <div><dt>Waste category</dt><dd>{hotspot.wasteCategory}</dd></div>
+        <div><dt>Severity</dt><dd>{hotspot.severity}</dd></div>
+        <div><dt>Associated monster</dt><dd>{monster?.name ?? 'Unknown'}</dd></div>
+        <div><dt>Status</dt><dd>{hotspot.status}</dd></div>
+      </dl>
+      <SafetyMessage hazardous={isHazardous} />
+    </>
+  )
+}
+
+function MonsterDetails({ monsterId }: { monsterId: string }) {
+  const monster = demoMonsters.find((entry) => entry.id === monsterId)
+  if (!monster) return null
+  const isHazardous = monster.id === 'toxigon'
+  return (
+    <>
+      <div className="map-card-kicker"><Sparkles size={12} /> MONSTER FIELD NOTE · DEMO</div>
+      <div className="monster-detail-art"><MonsterSprite variant={monster.color} large /></div>
+      <h2 className="monster-detail-name">{monster.name}</h2>
+      <p className="monster-detail-description">{monster.description}</p>
+      <dl className="map-details-list">
+        <div><dt>Waste category</dt><dd>{monster.category}</dd></div>
+        <div><dt>Evolution stage</dt><dd>{monster.stage}</dd></div>
+        <div><dt>Discovery status</dt><dd>{monster.status}</dd></div>
+      </dl>
+      <SafetyMessage hazardous={isHazardous} />
+    </>
+  )
+}
+
+function RestoredDetails({ zone }: { zone: DemoRestoredZone }) {
+  return (
+    <>
+      <div className="map-card-kicker map-card-kicker--restored"><Leaf size={12} /> RESTORATION FIELD NOTE</div>
+      <div className="restored-detail-mark"><Leaf size={21} /></div>
+      <h2 className="monster-detail-name">{zone.name}</h2>
+      <span className="map-status-pill map-status-pill--restored">{zone.status}</span>
+      <p className="restoration-message">{zone.restorationMessage}</p>
+      <SafetyMessage />
+    </>
+  )
+}
+
+function SafetyMessage({ hazardous = false }: { hazardous?: boolean }) {
+  return (
+    <div className={`selection-safety ${hazardous ? 'selection-safety--hazard' : ''}`}>
+      <ShieldAlert size={14} />
+      <span>
+        {hazardous
+          ? 'Toxigon is remote-report only. Never approach or handle suspected hazardous waste.'
+          : 'Fictional demo marker only—not a real report. Never touch, collect, or approach waste.'}
+      </span>
     </div>
   )
 }

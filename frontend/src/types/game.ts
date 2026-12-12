@@ -30,3 +30,36 @@ export interface LeaderboardEntry {
   player: DemoPlayer
   cleanupContributions: number
 }
+
+export type MapCoordinates = [longitude: number, latitude: number]
+
+export type HotspotSeverity = 'newly-reported' | 'confirmed' | 'severe' | 'raid-boss'
+
+export interface DemoHotspot {
+  id: string
+  name: string
+  wasteCategory: string
+  severity: string
+  severityLevel: HotspotSeverity
+  monsterId: string
+  status: string
+  coordinates: MapCoordinates
+}
+
+export interface DemoMapMonster {
+  monsterId: string
+  coordinates: MapCoordinates
+}
+
+export interface DemoRestoredZone {
+  id: string
+  name: string
+  restorationMessage: string
+  status: string
+  coordinates: MapCoordinates
+}
+
+export type GameMapSelection =
+  | { kind: 'hotspot'; item: DemoHotspot }
+  | { kind: 'monster'; item: Monster }
+  | { kind: 'restored'; item: DemoRestoredZone }
