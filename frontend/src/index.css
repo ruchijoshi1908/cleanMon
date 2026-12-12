@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-950: #07110d;
+  --color-forest-900: #0c1912;
+  --color-forest-800: #11251a;
+  --color-emerald: #72ed9c;
+  --color-mint: #c8ffd7;
+  --font-display: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+
+:root {
+  font-family: var(--font-display);
+  color: #f3f6f1;
+  background: #07110d;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  min-height: 100vh;
+  background: #07110d;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #91f6ad;
+  outline-offset: 4px;
+}
+
+::selection {
+  color: #06120b;
+  background: #8cf5aa;
+}
