@@ -13,6 +13,7 @@ import {
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Navigation } from '../components/Navigation'
+import type { GameScreen } from '../types/game'
 
 const expeditions = [
   {
@@ -38,10 +39,14 @@ const expeditions = [
   },
 ]
 
-export function LandingPage() {
+interface LandingPageProps {
+  onNavigate: (screen: GameScreen) => void
+}
+
+export function LandingPage({ onNavigate }: LandingPageProps) {
   return (
     <main id="top" className="site-shell">
-      <Navigation />
+      <Navigation activeScreen="landing" onNavigate={onNavigate} />
 
       <section className="hero-section" id="world">
         <div className="hero-copy">
@@ -89,7 +94,7 @@ export function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.35, duration: 0.65 }}
           >
-            <Button href="#expeditions">
+            <Button onClick={() => onNavigate('home')}>
               Start exploring <ArrowRight size={17} />
             </Button>
             <a className="text-link" href="#how-to-play">

@@ -1,32 +1,55 @@
-import { ArrowUpRight, Leaf } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Compass,
+  Home,
+  Layers3,
+  Leaf,
+  Trophy,
+  UserRound,
+} from 'lucide-react'
 import { Button } from './Button'
+import type { GameScreen } from '../types/game'
 
 const links = [
-  { label: 'The world', href: '#world' },
-  { label: 'How to play', href: '#how-to-play' },
-  { label: 'Our impact', href: '#impact' },
-]
+  { label: 'Home', screen: 'home', icon: Home },
+  { label: 'Explore', screen: 'explore', icon: Compass },
+  { label: 'Collection', screen: 'collection', icon: Layers3 },
+  { label: 'Leaderboard', screen: 'leaderboard', icon: Trophy },
+  { label: 'Profile', screen: 'profile', icon: UserRound },
+] as const
 
-export function Navigation() {
+interface NavigationProps {
+  activeScreen: GameScreen
+  onNavigate: (screen: GameScreen) => void
+}
+
+export function Navigation({ activeScreen, onNavigate }: NavigationProps) {
   return (
-    <header className="site-header">
-      <a className="brand" href="#top" aria-label="CleanMon GO home">
+    <header className={`site-header game-header ${activeScreen === 'landing' ? 'game-header--landing' : ''}`}>
+      <button className="brand brand-button" type="button" onClick={() => onNavigate('landing')} aria-label="CleanMon GO intro">
         <span className="brand-mark" aria-hidden="true">
           <Leaf size={19} strokeWidth={2.2} />
         </span>
         <span className="brand-name">
           CLEANMON <span>GO</span>
         </span>
-      </a>
+      </button>
       <nav className="main-nav" aria-label="Main navigation">
         {links.map((link) => (
-          <a key={link.href} href={link.href}>
+          <button
+            key={link.screen}
+            className={activeScreen === link.screen ? 'game-nav-item game-nav-item--active' : 'game-nav-item'}
+            type="button"
+            aria-current={activeScreen === link.screen ? 'page' : undefined}
+            onClick={() => onNavigate(link.screen)}
+          >
+            <link.icon size={15} />
             {link.label}
-          </a>
+          </button>
         ))}
       </nav>
-      <Button href="#expeditions" variant="secondary" className="nav-cta">
-        Enter the wild <ArrowUpRight size={15} />
+      <Button onClick={() => onNavigate(activeScreen === 'landing' ? 'home' : 'landing')} variant="secondary" className="nav-cta">
+        {activeScreen === 'landing' ? 'Enter the game' : 'Game intro'} <ArrowUpRight size={15} />
       </Button>
     </header>
   )

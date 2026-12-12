@@ -1,0 +1,166 @@
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Check,
+  ChevronRight,
+  Compass,
+  Footprints,
+  Leaf,
+  MapPin,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  Trophy,
+  Zap,
+} from 'lucide-react'
+import { Button } from '../components/Button'
+import { Card } from '../components/Card'
+import { DemoNotice } from '../components/DemoNotice'
+import { MonsterSprite } from '../components/MonsterSprite'
+import { PlayerAvatar } from '../components/PlayerAvatar'
+import { XpProgress } from '../components/XpProgress'
+import { demoAchievements, demoHotspot, demoMissions, demoMonsters, demoPlayer } from '../store/demoGameData'
+import type { GameScreen } from '../types/game'
+
+interface DashboardPageProps {
+  onNavigate: (screen: GameScreen) => void
+}
+
+export function DashboardPage({ onNavigate }: DashboardPageProps) {
+  return (
+    <div className="game-page">
+      <DemoNotice />
+      <section className="dashboard-welcome">
+        <div>
+          <p className="game-kicker"><span className="live-dot" /> YOUR FIELD JOURNAL</p>
+          <h1>Ready for a little <span>wild?</span></h1>
+          <p className="game-subtitle">A new day, a greener world. Your next chapter starts just outside.</p>
+        </div>
+        <div className="welcome-date"><span>SEASON 01</span><strong>THE GREENING</strong></div>
+      </section>
+
+      <section className="dashboard-grid">
+        <Card className="player-hud">
+          <div className="player-hud-top">
+            <PlayerAvatar avatar={demoPlayer.avatar} size="large" />
+            <div className="player-identity">
+              <span className="player-label">YOUR DEMO RANGER</span>
+              <h2>{demoPlayer.username}</h2>
+              <span className="player-rank"><ShieldCheck size={13} /> FIELD RANGER <span>·</span> LVL {demoPlayer.level}</span>
+            </div>
+            <button className="icon-button hud-more" aria-label="View profile" onClick={() => onNavigate('profile')}>
+              <ArrowUpRight size={17} />
+            </button>
+          </div>
+          <XpProgress xp={demoPlayer.xp} xpToNextLevel={demoPlayer.xpToNextLevel} level={demoPlayer.level} />
+          <div className="hud-stats">
+            <HudStat icon={<Sparkles size={16} />} value={demoPlayer.monstersDiscovered} label="Discovered" />
+            <HudStat icon={<Target size={16} />} value={demoPlayer.successfulCaptures} label="Captures" />
+            <HudStat icon={<Leaf size={16} />} value={demoPlayer.cleanupContributions} label="Verified cleanups" />
+          </div>
+        </Card>
+
+        <Card className="hotspot-card">
+          <div className="card-overline"><span><MapPin size={13} /> NEARBY HOTSPOT</span><span className="simulated-pill">SIMULATED</span></div>
+          <div className="hotspot-art" aria-hidden="true">
+            <span className="hotspot-orbit hotspot-orbit--one" />
+            <span className="hotspot-orbit hotspot-orbit--two" />
+            <span className="hotspot-pin"><MapPin size={20} /></span>
+            <span className="hotspot-hill hotspot-hill--back" />
+            <span className="hotspot-hill hotspot-hill--front" />
+            <span className="hotspot-tree">♧</span>
+            <span className="hotspot-tree hotspot-tree--two">♧</span>
+          </div>
+          <div className="hotspot-description">
+            <div><h2>{demoHotspot.name}</h2><p>{demoHotspot.distance}</p></div>
+            <span className="sighting-count"><Sparkles size={13} /> {demoHotspot.signal}</span>
+          </div>
+          <Button className="explore-button" onClick={() => onNavigate('explore')}>
+            <Compass size={17} /> Explore <ArrowRight size={16} />
+          </Button>
+          <p className="phase-note">Map and GPS features arrive in Phase 3</p>
+        </Card>
+      </section>
+
+      <div className="dashboard-columns">
+        <section className="game-panel missions-panel">
+          <SectionTitle kicker="TODAY'S QUESTS" title="Daily missions" icon={<Target size={17} />} action="View all" onAction={() => onNavigate('explore')} />
+          <div className="mission-list">
+            {demoMissions.map((mission, index) => {
+              const MissionIcon = index === 0 ? Compass : index === 1 ? Sparkles : Leaf
+              const complete = mission.progress >= mission.total
+              return (
+                <div className={`mission-row ${complete ? 'mission-row--complete' : ''}`} key={mission.id}>
+                  <span className={`mission-icon mission-icon--${mission.icon}`}><MissionIcon size={17} /></span>
+                  <div className="mission-info">
+                    <strong>{mission.title}</strong>
+                    <span>{mission.detail}</span>
+                    <span className="mission-progress-track"><i style={{ width: `${(mission.progress / mission.total) * 100}%` }} /></span>
+                  </div>
+                  <span className="mission-reward"><Zap size={12} /> {mission.reward} XP</span>
+                  <span className="mission-count">{complete ? <Check size={14} /> : `${mission.progress}/${mission.total}`}</span>
+                </div>
+              )
+            })}
+          </div>
+        </section>
+
+        <section className="game-panel achievements-panel">
+          <SectionTitle kicker="MILESTONES" title="Recent achievements" icon={<Trophy size={17} />} action="Collection" onAction={() => onNavigate('profile')} />
+          <div className="achievement-list">
+            {demoAchievements.map((achievement, index) => {
+              const AchievementIcon = index === 0 ? Footprints : index === 1 ? Leaf : Sparkles
+              return (
+                <div className="achievement-row" key={achievement.id}>
+                  <span className={`achievement-medal achievement-medal--${index}`}><AchievementIcon size={18} /></span>
+                  <span className="achievement-copy"><strong>{achievement.name}</strong><small>{achievement.detail}</small></span>
+                  <ChevronRight size={15} />
+                </div>
+              )
+            })}
+          </div>
+          <button className="panel-link" onClick={() => onNavigate('leaderboard')}>See the community board <ArrowUpRight size={14} /></button>
+        </section>
+      </div>
+
+      <section className="quick-start">
+        <div className="quick-start-copy">
+          <span className="quick-icon"><Footprints size={18} /></span>
+          <span><strong>Your first step is the best one.</strong><small>Explore, discover, and leave the world a little brighter.</small></span>
+        </div>
+        <Button onClick={() => onNavigate('explore')}>Start an expedition <ArrowRight size={16} /></Button>
+      </section>
+
+      <section className="featured-collection">
+        <div className="featured-heading">
+          <div><p className="game-kicker">A FEW FRIENDS IN THE WILD</p><h2>Your field guide</h2></div>
+          <button className="panel-link" onClick={() => onNavigate('collection')}>View collection <ArrowUpRight size={14} /></button>
+        </div>
+        <div className="mini-monster-grid">
+          {demoMonsters.slice(0, 3).map((monster) => (
+            <button className="mini-monster" key={monster.id} onClick={() => onNavigate('collection')}>
+              <MonsterSprite variant={monster.color} />
+              <span><strong>{monster.name}</strong><small>{monster.status}</small></span>
+              <ArrowUpRight size={14} />
+            </button>
+          ))}
+        </div>
+      </section>
+      <p className="screen-footnote">All player levels, missions, locations, and statistics shown are simulated demo data.</p>
+    </div>
+  )
+}
+
+function HudStat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
+  return <div className="hud-stat"><span>{icon}</span><strong>{value}</strong><small>{label}</small></div>
+}
+
+function SectionTitle({ kicker, title, icon, action, onAction }: { kicker: string; title: string; icon: React.ReactNode; action: string; onAction: () => void }) {
+  return (
+    <div className="game-panel-heading">
+      <span className="panel-heading-icon">{icon}</span>
+      <div><p>{kicker}</p><h2>{title}</h2></div>
+      <button className="panel-link panel-link--heading" onClick={onAction}>{action} <ArrowUpRight size={13} /></button>
+    </div>
+  )
+}
