@@ -1,5 +1,14 @@
 import { createContext } from 'react'
-import type { CivicReport, CivicReportInput, DemoPlayer, Monster } from '../types/game'
+import type {
+  CleanupSubmission,
+  CleanupSubmissionInput,
+  CleanupVerificationStatus,
+  CivicReport,
+  CivicReportInput,
+  DemoPlayer,
+  Monster,
+} from '../types/game'
+import type { CleanupSubmissionResult } from '../services/cleanupVerificationDemo'
 import type { MissionActivity, MissionActivityType } from '../services/missionsDemo'
 import type { DemoMultiplayerState } from '../services/multiplayerDemo'
 
@@ -30,10 +39,14 @@ export interface GameProgressValue {
   xpEvents: { amount: number; occurredAt: number }[]
   multiplayer: DemoMultiplayerState
   civicReports: CivicReport[]
+  cleanupSubmissions: CleanupSubmission[]
+  cleanupRewardedReportIds: string[]
   registerDemoCapture: (monsterId: string) => CaptureReward
   recordDemoMissionActivity: (type: MissionActivityType, value: string) => void
   submitDemoReport: (input: CivicReportInput) => CivicReport
   advanceDemoReportStatus: (reportId: string) => boolean
+  submitDemoCleanupEvidence: (input: CleanupSubmissionInput) => CleanupSubmissionResult
+  setDemoCleanupOutcome: (submissionId: string, outcome: CleanupVerificationStatus) => boolean
   claimDemoMissionReward: (missionId: string) => MissionClaimResult
   dismissMissionNotice: () => void
   createDemoTeam: (name: string) => DemoTeamCreationResult

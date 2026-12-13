@@ -1,4 +1,4 @@
-export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'reports' | 'landing'
+export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'reports' | 'cleanup' | 'landing'
 
 export type EvolutionStage = 'Spawnling' | 'Mutant' | 'Trash Titan'
 export type DiscoveryStatus = 'Discovered' | 'Nearby' | 'Undiscovered' | 'Raid encounter'
@@ -45,6 +45,7 @@ export const civicReportCategories = [
 export type CivicReportCategory = typeof civicReportCategories[number]
 export type CivicReportStatus = 'submitted' | 'acknowledged' | 'in-progress' | 'resolved'
 export type CivicReportLocationSource = 'gps' | 'manual'
+export type CleanupVerificationStatus = 'pending' | 'verified' | 'not-verified' | 'manual-review-required'
 
 export interface CivicReportLocation {
   description: string
@@ -67,9 +68,36 @@ export interface CivicReport {
   submittedAt: number
   status: CivicReportStatus
   timeline: CivicReportTimelineEntry[]
+  cleanupVerificationId: string | null
+  cleanupVerified: boolean
 }
 
-export type CivicReportInput = Omit<CivicReport, 'id' | 'submittedAt' | 'status' | 'timeline'>
+export type CivicReportInput = Omit<
+  CivicReport,
+  'id' | 'submittedAt' | 'status' | 'timeline' | 'cleanupVerificationId' | 'cleanupVerified'
+>
+
+export interface CleanupVerificationTimelineEntry {
+  status: CleanupVerificationStatus
+  occurredAt: number
+  message: string
+}
+
+export interface CleanupSubmission {
+  id: string
+  reportId: string
+  afterPhotoDataUrl: string
+  note: string
+  submittedAt: number
+  status: CleanupVerificationStatus
+  timeline: CleanupVerificationTimelineEntry[]
+}
+
+export interface CleanupSubmissionInput {
+  reportId: string
+  afterPhotoDataUrl: string
+  note: string
+}
 
 export type HotspotSeverity = 'newly-reported' | 'confirmed' | 'severe' | 'raid-boss'
 

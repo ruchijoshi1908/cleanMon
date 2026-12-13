@@ -1,7 +1,15 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { demoMonsters, demoPlayer } from './demoGameData'
 import { DEMO_CAPTURE_XP, GameProgressContext, type CaptureReward, type MissionClaimResult } from './gameProgress'
-import type { CivicReport, CivicReportInput, DemoPlayer, Monster } from '../types/game'
+import type {
+  CleanupSubmission,
+  CleanupSubmissionInput,
+  CleanupVerificationStatus,
+  CivicReport,
+  CivicReportInput,
+  DemoPlayer,
+  Monster,
+} from '../types/game'
 import {
   demoMissions,
   getMissionPeriodKey,
@@ -21,7 +29,13 @@ import {
 import {
   advanceDemoReportStatus as advanceReportStatus,
   createDemoReport,
+  markDemoReportCleanupVerified,
 } from '../services/reportsDemo'
+import {
+  applyDemoVerificationOutcome,
+  createDemoCleanupSubmission,
+} from '../services/cleanupVerificationDemo'
+import type { CleanupSubmissionResult } from '../services/cleanupVerificationDemo'
 
 interface ProgressState {
   player: DemoPlayer
@@ -33,6 +47,8 @@ interface ProgressState {
   xpEvents: { amount: number; occurredAt: number }[]
   multiplayer: ReturnType<typeof createInitialDemoMultiplayerState>
   civicReports: CivicReport[]
+  cleanupSubmissions: CleanupSubmission[]
+  cleanupRewardedReportIds: string[]
 }
 
 const initialState: ProgressState = {
@@ -45,6 +61,8 @@ const initialState: ProgressState = {
   xpEvents: [],
   multiplayer: createInitialDemoMultiplayerState(),
   civicReports: [],
+  cleanupSubmissions: [],
+  cleanupRewardedReportIds: [],
 }
 
 function addDemoNotifications(
@@ -173,6 +191,71 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
         entry.id === reportId ? updatedReport : entry
       )),
     }
+    progressRef.current = updatedProgress
+    setProgress(updatedProgress)
+    return true
+  }, [])
+
+  const submitDemoCleanupEvidence = useCallback((input: CleanupSubmissionInput): CleanupSubmissionResult => {
+    const current = progressRef.current
+    const report = current.civicReports.find((entry) => entry.id === input.reportId)
+    const result = createDemoCleanupSubmission(current.cleanupSubmissions, report, input)
+    if (!result.submitted) return result
+
+    const updatedProgress: ProgressState = {
+      ...current,
+      cleanupSubmissions: [result.submission, ...current.cleanupSubmissions],
+    }
+    progressRef.current = updatedProgress
+    setProgress(updatedProgress)
+    return result
+  }, [])
+
+  const setDemoCleanupOutcome = useCallback((
+    submissionId: string,
+    outcome: CleanupVerificationStatus,
+  ): boolean => {
+    const current = progressRef.current
+    const submission = current.cleanupSubmissions.find((entry) => entry.id === submissionId)
+    if (!submission || submission.status !== 'pending') return false
+    const report = current.civicReports.find((entry) => entry.id === submission.reportId)
+    if (!report) return false
+
+    const updatedSubmission = applyDemoVerificationOutcome(submission, outcome)
+    if (updatedSubmission === submission) return false
+    let updatedProgress: ProgressState = {
+      ...current,
+      cleanupSubmissions: current.cleanupSubmissions.map((entry) => (
+        entry.id === submissionId ? updatedSubmission : entry
+      )),
+    }
+
+    if (
+      outcome === 'verified'
+      && !report.cleanupVerified
+      && report.status !== 'resolved'
+      && !current.cleanupRewardedReportIds.includes(report.id)
+    ) {
+      const occurredAt = updatedSubmission.timeline[updatedSubmission.timeline.length - 1].occurredAt
+      const verifiedReport = markDemoReportCleanupVerified(report, submission.id, occurredAt)
+      const xp = current.player.xp + 100
+      updatedProgress = {
+        ...updatedProgress,
+        civicReports: current.civicReports.map((entry) => (
+          entry.id === report.id ? verifiedReport : entry
+        )),
+        player: {
+          ...current.player,
+          xp,
+          level: demoPlayer.level + Math.floor(xp / 1000) - Math.floor(demoPlayer.xp / 1000),
+          xpToNextLevel: (Math.floor(xp / 1000) + 1) * 1000,
+          cleanupContributions: current.player.cleanupContributions + 1,
+        },
+        xpEvents: [...current.xpEvents, { amount: 100, occurredAt }],
+        cleanupRewardedReportIds: [...current.cleanupRewardedReportIds, report.id],
+      }
+    }
+
     progressRef.current = updatedProgress
     setProgress(updatedProgress)
     return true
@@ -442,10 +525,14 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
     () => ({
       ...progress,
       civicReports: progress.civicReports,
+      cleanupSubmissions: progress.cleanupSubmissions,
+      cleanupRewardedReportIds: progress.cleanupRewardedReportIds,
       registerDemoCapture,
       recordDemoMissionActivity,
       submitDemoReport,
       advanceDemoReportStatus,
+      submitDemoCleanupEvidence,
+      setDemoCleanupOutcome,
       claimDemoMissionReward,
       dismissMissionNotice,
       xpEvents: progress.xpEvents,
@@ -466,6 +553,8 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       recordDemoMissionActivity,
       submitDemoReport,
       advanceDemoReportStatus,
+      submitDemoCleanupEvidence,
+      setDemoCleanupOutcome,
       claimDemoMissionReward,
       dismissMissionNotice,
       createDemoTeam,

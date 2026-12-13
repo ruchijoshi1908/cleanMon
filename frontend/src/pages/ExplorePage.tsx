@@ -352,19 +352,21 @@ function ReportDetails({
 }) {
   return (
     <>
-      <div className="map-card-kicker"><span className="map-status-dot" /> CIVIC REPORT · SIMULATED</div>
+      <div className="map-card-kicker"><span className={`map-status-dot${report.cleanupVerified ? ' map-status-dot--restored' : ''}`} /> {report.cleanupVerified ? 'RESTORED ZONE · VERIFIED DEMO' : 'CIVIC REPORT · SIMULATED'}</div>
       <h2 className="monster-detail-name">{report.id}</h2>
       <dl className="map-details-list">
         <div><dt>Waste category</dt><dd>{report.category}</dd></div>
-        <div><dt>Status</dt><dd>{report.status.replace('-', ' ')}</dd></div>
+        <div><dt>Status</dt><dd>{report.cleanupVerified ? 'Restored · verified demo' : `${report.status.replace('-', ' ')} · active demo`}</dd></div>
         <div><dt>Description</dt><dd>{report.description}</dd></div>
         <div><dt>Location</dt><dd>{report.location.description}</dd></div>
         <div><dt>Submitted</dt><dd>{new Date(report.submittedAt).toLocaleDateString()}</dd></div>
         <div><dt>Authority</dt><dd>Authority information unavailable.</dd></div>
       </dl>
-      <div className="selection-safety">
+      <div className={`selection-safety${report.cleanupVerified ? '' : ' selection-safety--hazard'}`}>
         <ShieldAlert size={14} />
-        <span>This local demo marker is not a verified hotspot. A report does not mean waste was cleaned or a zone restored.</span>
+        <span>{report.cleanupVerified
+          ? 'This marker is restored in the demo only. No real-world cleanup was verified.'
+          : 'This local report marker remains active. A report alone does not restore a zone or verify cleanup.'}</span>
       </div>
       <Button className="map-encounter-button" variant="secondary" onClick={() => onNavigate('reports')}>
         Open report history <ArrowRight size={14} />

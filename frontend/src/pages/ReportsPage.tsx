@@ -409,20 +409,24 @@ export function ReportsPage() {
 
       <p className="reports-footer-note">
         <ShieldAlert size={14} />
-        Demo statuses and report submissions are simulated. “Resolved” does not mark a map hotspot restored or verify cleanup. Authority information unavailable.
+        Demo statuses and report submissions are simulated. Only verified demo cleanup marks a report resolved or its map marker restored. Authority information unavailable.
       </p>
     </div>
   )
 }
 
 function ReportDetails({ report, onAdvance }: { report: CivicReport; onAdvance: () => void }) {
-  const nextStatus = reportStatuses[reportStatuses.indexOf(report.status) + 1]
+  const nextStatus = report.status === 'submitted'
+    ? 'acknowledged'
+    : report.status === 'acknowledged'
+      ? 'in-progress'
+      : null
 
   return (
     <section className="report-detail-panel" aria-label={`Details for report ${report.id}`}>
       <div className="report-detail-heading">
         <h3>{report.id}</h3>
-        <span className={`report-status report-status--${report.status}`}>{statusLabel(report.status)} · demo</span>
+        <span className={`report-status report-status--${report.status}`}>{report.cleanupVerified ? 'Verified cleanup · demo' : `${statusLabel(report.status)} · demo`}</span>
       </div>
       {report.photoDataUrl && <img className="report-detail-photo" src={report.photoDataUrl} alt={`Photo attached to ${report.id}`} />}
       <dl className="report-detail-list">
@@ -449,8 +453,10 @@ function ReportDetails({ report, onAdvance }: { report: CivicReport; onAdvance: 
       </div>
       {nextStatus ? (
         <Button variant="secondary" onClick={onAdvance}>Advance simulated status to {statusLabel(nextStatus)}</Button>
+      ) : report.cleanupVerified ? (
+        <p className="report-status-complete">Resolved by verified demo evidence. This does not confirm real-world cleanup.</p>
       ) : (
-        <p className="report-status-complete">Demo timeline complete. No municipal action or cleanup is implied.</p>
+        <p className="report-status-complete">This report remains active. Only verified cleanup evidence can move it to Resolved.</p>
       )}
     </section>
   )

@@ -42,3 +42,7 @@ The Guild page uses fictional profiles, teams, requests, notifications, and Tras
 ## Civic reporting demo
 
 The Reports page creates local, simulated civic reports with an optional image, a one-time browser location or manual location, a session-only history, and a clearly marked simulated status timeline. Reports are not sent to municipal services; responsible-authority information is unavailable. The daily report mission can be claimed once per day through the existing demo mission reward flow. Reports with coordinates appear as yellow demo markers on Explore, separate from restored zones and cleanup verification. All reports and attached image previews reset when the app reloads.
+
+## Cleanup verification demo
+
+The Cleanup page accepts a new after-cleanup image and note for eligible reports with a before photo. Suspected hazardous waste is excluded and remains remote-report only. Submissions use an explicit simulated outcome; no image comparison, AI verification, or authority review occurs. Only a demo outcome marked Verified resolves the associated report, changes its Explore marker to restored, and awards 100 demo XP once. Pending, not-verified, and manual-review outcomes leave the report active. One submission is allowed per report, and reports, images, verification history, and rewards are held only in shared in-memory frontend state and reset on reload. Cleanup evidence must describe work performed by authorized people; the feature does not instruct users to handle waste or visit a site.

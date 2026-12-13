@@ -3379,6 +3379,11 @@
   background: #bd91ee;
 }
 
+.map-status-dot--restored {
+  color: #71d98c;
+  background: #71d98c;
+}
+
 .map-status-pill {
   display: inline-flex;
   align-items: center;

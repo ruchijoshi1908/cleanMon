@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  BadgeCheck,
   Camera,
   ClipboardList,
   Compass,
@@ -19,6 +20,7 @@ const links = [
   { label: 'Explore', screen: 'explore', icon: Compass },
   { label: 'Scan', screen: 'scanner', icon: Camera },
   { label: 'Reports', screen: 'reports', icon: ClipboardList },
+  { label: 'Cleanup', screen: 'cleanup', icon: BadgeCheck },
   { label: 'Missions', screen: 'missions', icon: ListChecks },
   { label: 'Guild', screen: 'guild', icon: UsersRound },
   { label: 'Collection', screen: 'collection', icon: Layers3 },

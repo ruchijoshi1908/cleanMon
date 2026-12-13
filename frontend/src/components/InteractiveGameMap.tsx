@@ -218,19 +218,29 @@ export function InteractiveGameMap({
     reportMarkersRef.current = []
     for (const report of reports) {
       if (!report.location.coordinates) continue
+      const verified = report.cleanupVerified && report.status === 'resolved'
       const element = document.createElement('button')
       element.type = 'button'
-      element.className = 'map-marker map-marker--hotspot map-marker--newly-reported map-marker--civic-report'
+      element.className = verified
+        ? 'map-marker map-marker--restored map-marker--civic-report map-marker--verified-cleanup'
+        : 'map-marker map-marker--hotspot map-marker--newly-reported map-marker--civic-report'
       element.setAttribute(
         'aria-label',
-        `${report.id}, civic demo report, ${report.category}, ${report.status.replace('-', ' ')} status`,
+        verified
+          ? `${report.id}, verified cleanup demo, restored status`
+          : `${report.id}, civic demo report, ${report.category}, ${report.status.replace('-', ' ')} status`,
       )
       const icon = document.createElement('span')
-      icon.className = 'map-marker-symbol'
+      if (verified) {
+        icon.className = 'restored-map-symbol'
+        icon.textContent = '+'
+      } else {
+        icon.className = 'map-marker-symbol'
+      }
       icon.setAttribute('aria-hidden', 'true')
       const label = document.createElement('span')
       label.className = 'map-marker-label'
-      label.textContent = `${report.category} report`
+      label.textContent = verified ? `${report.category} restored` : `${report.category} report`
       element.append(icon, label)
       element.addEventListener('click', (event) => {
         event.stopPropagation()

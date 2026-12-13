@@ -18,6 +18,8 @@ export function createDemoReport(
     id,
     submittedAt,
     status: 'submitted',
+    cleanupVerificationId: null,
+    cleanupVerified: false,
     timeline: [{
       status: 'submitted',
       occurredAt: submittedAt,
@@ -29,7 +31,7 @@ export function createDemoReport(
 export function advanceDemoReportStatus(report: CivicReport, occurredAt = Date.now()): CivicReport {
   const currentIndex = reportStatuses.indexOf(report.status)
   const nextStatus = reportStatuses[currentIndex + 1]
-  if (!nextStatus) return report
+  if (!nextStatus || nextStatus === 'resolved') return report
 
   return {
     ...report,
@@ -40,6 +42,28 @@ export function advanceDemoReportStatus(report: CivicReport, occurredAt = Date.n
         status: nextStatus,
         occurredAt,
         message: 'Simulated status change only. This does not represent municipal action.',
+      },
+    ],
+  }
+}
+
+export function markDemoReportCleanupVerified(
+  report: CivicReport,
+  verificationId: string,
+  occurredAt = Date.now(),
+): CivicReport {
+  if (report.cleanupVerified || report.status === 'resolved') return report
+  return {
+    ...report,
+    status: 'resolved',
+    cleanupVerificationId: verificationId,
+    cleanupVerified: true,
+    timeline: [
+      ...report.timeline,
+      {
+        status: 'resolved',
+        occurredAt,
+        message: 'Cleanup was marked verified in the local demo. No AI or authority performed an actual review.',
       },
     ],
   }

@@ -9,6 +9,7 @@ import { ProfilePage } from './pages/ProfilePage'
 import { MissionsPage } from './pages/MissionsPage'
 import { GuildPage } from './pages/GuildPage'
 import { ReportsPage } from './pages/ReportsPage'
+import { CleanupPage } from './pages/CleanupPage'
 import { LoadingScreen } from './components/LoadingScreen'
 import { GameProgressProvider } from './store/GameProgressContext'
 import type { GameScreen } from './types/game'
@@ -91,6 +92,8 @@ function App() {
         return <GuildPage onStartEncounter={(monsterId) => startEncounter(monsterId, 'guild')} />
       case 'reports':
         return <ReportsPage />
+      case 'cleanup':
+        return <CleanupPage />
       case 'home':
         return <DashboardPage onNavigate={setScreen} />
     }
