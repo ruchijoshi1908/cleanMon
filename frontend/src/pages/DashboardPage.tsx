@@ -128,7 +128,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <span className="quick-icon"><Footprints size={18} /></span>
           <span><strong>Your first step is the best one.</strong><small>Explore, discover, and leave the world a little brighter.</small></span>
         </div>
-        <Button onClick={() => onNavigate('explore')}>Start an expedition <ArrowRight size={16} /></Button>
+        <div className="quick-start-actions">
+          <Button onClick={() => onNavigate('scanner')} variant="secondary">Open scanner <Sparkles size={15} /></Button>
+          <Button onClick={() => onNavigate('explore')}>Start an expedition <ArrowRight size={16} /></Button>
+        </div>
       </section>
 
       <section className="featured-collection">

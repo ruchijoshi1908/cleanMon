@@ -16,6 +16,11 @@ const ExplorePage = lazy(async () => {
   return { default: module.ExplorePage }
 })
 
+const ScannerPage = lazy(async () => {
+  const module = await import('./pages/ScannerPage')
+  return { default: module.ScannerPage }
+})
+
 function App() {
   const [isLoading, setIsLoading] = useState(true)
   const [screen, setScreen] = useState<GameScreen>('home')
@@ -33,6 +38,12 @@ function App() {
         return (
           <Suspense fallback={<div className="game-page map-loading-route" role="status">Loading the field map…</div>}>
             <ExplorePage onNavigate={setScreen} />
+          </Suspense>
+        )
+      case 'scanner':
+        return (
+          <Suspense fallback={<div className="game-page map-loading-route" role="status">Preparing the scanner…</div>}>
+            <ScannerPage />
           </Suspense>
         )
       case 'collection':

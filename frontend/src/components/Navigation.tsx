@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  Camera,
   Compass,
   Home,
   Layers3,
@@ -13,6 +14,7 @@ import type { GameScreen } from '../types/game'
 const links = [
   { label: 'Home', screen: 'home', icon: Home },
   { label: 'Explore', screen: 'explore', icon: Compass },
+  { label: 'Scanner', screen: 'scanner', icon: Camera },
   { label: 'Collection', screen: 'collection', icon: Layers3 },
   { label: 'Leaderboard', screen: 'leaderboard', icon: Trophy },
   { label: 'Profile', screen: 'profile', icon: UserRound },
