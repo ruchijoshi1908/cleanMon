@@ -1,4 +1,4 @@
-export type GameScreen = 'home' | 'explore' | 'scanner' | 'collection' | 'leaderboard' | 'profile' | 'landing'
+export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'landing'
 
 export type EvolutionStage = 'Spawnling' | 'Mutant' | 'Trash Titan'
 export type DiscoveryStatus = 'Discovered' | 'Nearby' | 'Undiscovered' | 'Raid encounter'

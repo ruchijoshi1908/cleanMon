@@ -19,7 +19,9 @@ import { DemoNotice } from '../components/DemoNotice'
 import { MonsterSprite } from '../components/MonsterSprite'
 import { PlayerAvatar } from '../components/PlayerAvatar'
 import { XpProgress } from '../components/XpProgress'
-import { demoAchievements, demoHotspot, demoMissions, demoMonsters, demoPlayer } from '../store/demoGameData'
+import { demoAchievements, demoHotspot } from '../store/demoGameData'
+import { demoMissions, getMissionProgress } from '../services/missionsDemo'
+import { useGameProgress } from '../store/useGameProgress'
 import type { GameScreen } from '../types/game'
 
 interface DashboardPageProps {
@@ -27,6 +29,9 @@ interface DashboardPageProps {
 }
 
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
+  const { player, monsters, missionActivities } = useGameProgress()
+  const dailyMissions = demoMissions.filter((mission) => mission.scope === 'daily').slice(0, 3)
+
   return (
     <div className="game-page">
       <DemoNotice />
@@ -42,21 +47,21 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
       <section className="dashboard-grid">
         <Card className="player-hud">
           <div className="player-hud-top">
-            <PlayerAvatar avatar={demoPlayer.avatar} size="large" />
+            <PlayerAvatar avatar={player.avatar} size="large" />
             <div className="player-identity">
               <span className="player-label">YOUR DEMO RANGER</span>
-              <h2>{demoPlayer.username}</h2>
-              <span className="player-rank"><ShieldCheck size={13} /> FIELD RANGER <span>·</span> LVL {demoPlayer.level}</span>
+              <h2>{player.username}</h2>
+              <span className="player-rank"><ShieldCheck size={13} /> FIELD RANGER <span>·</span> LVL {player.level}</span>
             </div>
             <button className="icon-button hud-more" aria-label="View profile" onClick={() => onNavigate('profile')}>
               <ArrowUpRight size={17} />
             </button>
           </div>
-          <XpProgress xp={demoPlayer.xp} xpToNextLevel={demoPlayer.xpToNextLevel} level={demoPlayer.level} />
+          <XpProgress xp={player.xp} xpToNextLevel={player.xpToNextLevel} level={player.level} />
           <div className="hud-stats">
-            <HudStat icon={<Sparkles size={16} />} value={demoPlayer.monstersDiscovered} label="Discovered" />
-            <HudStat icon={<Target size={16} />} value={demoPlayer.successfulCaptures} label="Captures" />
-            <HudStat icon={<Leaf size={16} />} value={demoPlayer.cleanupContributions} label="Verified cleanups" />
+            <HudStat icon={<Sparkles size={16} />} value={player.monstersDiscovered} label="Discovered" />
+            <HudStat icon={<Target size={16} />} value={player.successfulCaptures} label="Captures" />
+            <HudStat icon={<Leaf size={16} />} value={player.cleanupContributions} label="Verified cleanups" />
           </div>
         </Card>
 
@@ -78,27 +83,28 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <Button className="explore-button" onClick={() => onNavigate('explore')}>
             <Compass size={17} /> Explore <ArrowRight size={16} />
           </Button>
-          <p className="phase-note">Map and GPS features arrive in Phase 3</p>
+          <p className="phase-note">Explore simulated hotspots on the map. GPS is opt-in.</p>
         </Card>
       </section>
 
       <div className="dashboard-columns">
         <section className="game-panel missions-panel">
-          <SectionTitle kicker="TODAY'S QUESTS" title="Daily missions" icon={<Target size={17} />} action="View all" onAction={() => onNavigate('explore')} />
+          <SectionTitle kicker="TODAY'S QUESTS" title="Daily missions" icon={<Target size={17} />} action="View all" onAction={() => onNavigate('missions')} />
           <div className="mission-list">
-            {demoMissions.map((mission, index) => {
-              const MissionIcon = index === 0 ? Compass : index === 1 ? Sparkles : Leaf
-              const complete = mission.progress >= mission.total
+            {dailyMissions.map((mission) => {
+              const MissionIcon = mission.category === 'Exploration' ? Compass : mission.category === 'Scanner' ? Sparkles : Target
+              const progress = getMissionProgress(mission, missionActivities)
+              const complete = progress >= mission.target
               return (
                 <div className={`mission-row ${complete ? 'mission-row--complete' : ''}`} key={mission.id}>
-                  <span className={`mission-icon mission-icon--${mission.icon}`}><MissionIcon size={17} /></span>
+                  <span className={`mission-icon mission-icon--${mission.category.toLowerCase()}`}><MissionIcon size={17} /></span>
                   <div className="mission-info">
                     <strong>{mission.title}</strong>
-                    <span>{mission.detail}</span>
-                    <span className="mission-progress-track"><i style={{ width: `${(mission.progress / mission.total) * 100}%` }} /></span>
+                    <span>{mission.description}</span>
+                    <span className="mission-progress-track"><i style={{ width: `${(progress / mission.target) * 100}%` }} /></span>
                   </div>
-                  <span className="mission-reward"><Zap size={12} /> {mission.reward} XP</span>
-                  <span className="mission-count">{complete ? <Check size={14} /> : `${mission.progress}/${mission.total}`}</span>
+                  <span className="mission-reward"><Zap size={12} /> {mission.rewardXp} XP</span>
+                  <span className="mission-count">{complete ? <Check size={14} /> : `${progress}/${mission.target}`}</span>
                 </div>
               )
             })}
@@ -129,8 +135,10 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <span><strong>Your first step is the best one.</strong><small>Explore, discover, and leave the world a little brighter.</small></span>
         </div>
         <div className="quick-start-actions">
-          <Button onClick={() => onNavigate('scanner')} variant="secondary">Open scanner <Sparkles size={15} /></Button>
-          <Button onClick={() => onNavigate('explore')}>Start an expedition <ArrowRight size={16} /></Button>
+          <Button onClick={() => onNavigate('scanner')} variant="secondary">Scan <Sparkles size={15} /></Button>
+          <Button onClick={() => onNavigate('collection')} variant="secondary">Collection <ArrowUpRight size={15} /></Button>
+          <Button onClick={() => onNavigate('leaderboard')} variant="secondary">Leaderboard <Trophy size={15} /></Button>
+          <Button onClick={() => onNavigate('explore')}>Quick Play <ArrowRight size={16} /></Button>
         </div>
       </section>
 
@@ -140,7 +148,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
           <button className="panel-link" onClick={() => onNavigate('collection')}>View collection <ArrowUpRight size={14} /></button>
         </div>
         <div className="mini-monster-grid">
-          {demoMonsters.slice(0, 3).map((monster) => (
+          {monsters.slice(0, 3).map((monster) => (
             <button className="mini-monster" key={monster.id} onClick={() => onNavigate('collection')}>
               <MonsterSprite variant={monster.color} />
               <span><strong>{monster.name}</strong><small>{monster.status}</small></span>

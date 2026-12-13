@@ -12,7 +12,9 @@ import {
 } from 'lucide-react'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
+import { MonsterSprite } from '../components/MonsterSprite'
 import { Navigation } from '../components/Navigation'
+import { demoMonsters } from '../store/demoGameData'
 import type { GameScreen } from '../types/game'
 
 const expeditions = [
@@ -95,7 +97,7 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
             transition={{ delay: 1.35, duration: 0.65 }}
           >
             <Button onClick={() => onNavigate('home')}>
-              Start exploring <ArrowRight size={17} />
+              PLAY NOW <ArrowRight size={17} />
             </Button>
             <a className="text-link" href="#how-to-play">
               Discover the game <ArrowDown size={15} />
@@ -127,10 +129,16 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           initial={{ opacity: 0, scale: 0.94, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ delay: 0.9, duration: 1, ease: [0.2, 0.75, 0.25, 1] }}
-          aria-label="Illustration of an enchanted emerald forest"
+          aria-label="Original CleanMon GO adventure city with friendly monsters"
           role="img"
         >
           <div className="art-glow" />
+          <div className="hero-city-skyline" aria-hidden="true">
+            <i className="hero-building hero-building--one" />
+            <i className="hero-building hero-building--two" />
+            <i className="hero-building hero-building--three" />
+            <i className="hero-building hero-building--four" />
+          </div>
           <div className="orbit orbit--one" />
           <div className="orbit orbit--two" />
           <div className="orbit orbit--three" />
@@ -151,6 +159,13 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
           <div className="tree tree--small">
             <span />
           </div>
+          <div className="hero-monster hero-monster--plastic"><MonsterSprite variant={demoMonsters[0].color} large /></div>
+          <div className="hero-monster hero-monster--organic"><MonsterSprite variant={demoMonsters[1].color} large /></div>
+          <div className="hero-monster hero-monster--electric"><MonsterSprite variant={demoMonsters[2].color} large /></div>
+          <span className="hero-cloud hero-cloud--one" />
+          <span className="hero-cloud hero-cloud--two" />
+          <span className="hero-butterfly hero-butterfly--one">✦</span>
+          <span className="hero-butterfly hero-butterfly--two">✧</span>
           <div className="waypoint waypoint--one">
             <span />
           </div>
@@ -197,6 +212,15 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         <div className="impact-stat impact-stat--last">
           <Footprints size={19} />
           <span>your adventure starts here</span>
+        </div>
+        <div className="landing-monster-row">
+          <div><p className="section-kicker">MEET THE WILD THINGS</p><strong>A field guide full of new friends.</strong></div>
+          {demoMonsters.slice(0, 4).map((monster) => (
+            <div className="landing-monster-chip" key={monster.id}>
+              <MonsterSprite variant={monster.color} />
+              <span>{monster.name}</span>
+            </div>
+          ))}
         </div>
       </section>
 

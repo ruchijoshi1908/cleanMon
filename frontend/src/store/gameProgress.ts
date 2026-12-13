@@ -1,0 +1,47 @@
+import { createContext } from 'react'
+import type { DemoPlayer, Monster } from '../types/game'
+import type { MissionActivity, MissionActivityType } from '../services/missionsDemo'
+import type { DemoMultiplayerState } from '../services/multiplayerDemo'
+
+export const DEMO_CAPTURE_XP = 150
+
+export interface CaptureReward {
+  addedToCollection: boolean
+  xpReward: number
+}
+
+export interface MissionClaimResult {
+  claimed: boolean
+  rewardXp: number
+}
+
+export interface DemoTeamCreationResult {
+  created: boolean
+  reason?: string
+}
+
+export interface GameProgressValue {
+  player: DemoPlayer
+  monsters: Monster[]
+  capturedMonsterIds: string[]
+  missionActivities: MissionActivity[]
+  missionClaimedIds: string[]
+  missionNotice: string | null
+  xpEvents: { amount: number; occurredAt: number }[]
+  multiplayer: DemoMultiplayerState
+  registerDemoCapture: (monsterId: string) => CaptureReward
+  recordDemoMissionActivity: (type: MissionActivityType, value: string) => void
+  claimDemoMissionReward: (missionId: string) => MissionClaimResult
+  dismissMissionNotice: () => void
+  createDemoTeam: (name: string) => DemoTeamCreationResult
+  joinDemoTeam: (teamId: string) => boolean
+  leaveDemoTeam: () => boolean
+  respondToDemoTeamInvite: (teamId: string, accept: boolean) => boolean
+  sendDemoFriendRequest: (playerId: string) => boolean
+  respondToDemoFriendRequest: (playerId: string, accept: boolean) => boolean
+  markDemoNotificationRead: (notificationId: string) => void
+  dismissDemoNotification: (notificationId: string) => void
+  joinDemoRaid: () => boolean
+}
+
+export const GameProgressContext = createContext<GameProgressValue | null>(null)

@@ -1,0 +1,206 @@
+.leaderboard-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.leaderboard-toggle {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(201, 237, 206, 0.1);
+  border-radius: 6px;
+  background: rgba(6, 17, 10, 0.55);
+}
+
+.leaderboard-toggle button {
+  min-height: 31px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  color: #8d9d90;
+  background: transparent;
+  font-size: 8px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.leaderboard-toggle button:hover {
+  color: #d7e5d8;
+}
+
+.leaderboard-toggle .leaderboard-toggle--active {
+  color: #b6efbf;
+  background: rgba(119, 215, 136, 0.12);
+}
+
+.leaderboard-position {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 9px;
+  padding: 9px 11px;
+  border: 1px solid rgba(130, 221, 145, 0.15);
+  border-radius: 6px;
+  color: #b9d8bd;
+  background: rgba(67, 151, 84, 0.07);
+  font-size: 8px;
+}
+
+.leaderboard-position > svg {
+  flex-shrink: 0;
+  color: #a7e9ae;
+}
+
+.leaderboard-position strong {
+  color: #d8f0db;
+}
+
+.leaderboard-position small {
+  margin-left: auto;
+  color: #7f9182;
+  font-size: 7px;
+}
+
+.leaderboard-team-list {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(201, 237, 206, 0.1);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(20, 42, 27, 0.82), rgba(11, 25, 16, 0.92));
+}
+
+.leaderboard-team-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 35px 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 6px;
+  background: rgba(6, 17, 10, 0.33);
+}
+
+.leaderboard-team-row--current {
+  border-color: rgba(131, 224, 147, 0.22);
+}
+
+.leaderboard-team-rank {
+  color: #9baa9c;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.leaderboard-team-symbol {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(146, 230, 160, 0.14);
+  border-radius: 7px;
+  color: #95e8a4;
+  background: rgba(126, 223, 145, 0.06);
+}
+
+.leaderboard-team-name {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.leaderboard-team-name strong {
+  overflow: hidden;
+  color: #d9e6d9;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-team-name strong i {
+  margin-left: 7px;
+  color: #8fe49f;
+  font-size: 6px;
+  font-style: normal;
+}
+
+.leaderboard-team-name small {
+  overflow: hidden;
+  color: #7f9083;
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.leaderboard-team-score {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #d8ce98;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.leaderboard-team-score svg {
+  color: #d2bf70;
+}
+
+.leaderboard-team-score small {
+  color: #89978a;
+  font-size: 7px;
+}
+
+.leaderboard-empty {
+  margin: 0;
+  padding: 18px;
+  color: #849589;
+  font-size: 9px;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .leaderboard-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .leaderboard-toggle {
+    max-width: 100%;
+  }
+
+  .leaderboard-toggle button {
+    padding-inline: 8px;
+    font-size: 7px;
+  }
+
+  .leaderboard-position {
+    flex-wrap: wrap;
+  }
+
+  .leaderboard-position small {
+    width: 100%;
+    margin-left: 22px;
+  }
+
+  .leaderboard-team-row {
+    grid-template-columns: 25px 31px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 8px;
+  }
+
+  .leaderboard-team-symbol {
+    width: 29px;
+    height: 29px;
+  }
+
+  .leaderboard-team-name small {
+    white-space: normal;
+  }
+}

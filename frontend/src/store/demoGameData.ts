@@ -21,12 +21,6 @@ export const demoPlayer: DemoPlayer = {
   badges: ['First Footsteps', 'Trail Tender', 'Canopy Keeper', 'Curious Spirit'],
 }
 
-export const demoMissions = [
-  { id: 'walk', title: 'Take the scenic route', detail: 'Explore a nearby trail', reward: 120, progress: 1, total: 3, icon: 'compass' },
-  { id: 'notice', title: 'Notice the little things', detail: 'Discover a new waste type', reward: 90, progress: 0, total: 1, icon: 'sparkles' },
-  { id: 'restore', title: 'Leave it brighter', detail: 'Log a cleanup contribution', reward: 150, progress: 0, total: 1, icon: 'leaf' },
-]
-
 export const demoAchievements = [
   { id: 'first-steps', name: 'First Footsteps', detail: 'Your first expedition', icon: 'footprints' },
   { id: 'trail-tender', name: 'Trail Tender', detail: 'A little care goes far', icon: 'sprout' },
@@ -39,7 +33,7 @@ export const demoMonsters: Monster[] = [
   { id: 'electrox', name: 'Electrox', category: 'Electronic waste', stage: 'Mutant', status: 'Nearby', description: 'A curious little current looking for a new circuit.', color: 'electronic' },
   { id: 'rubblehorn', name: 'Rubblehorn', category: 'Construction waste', stage: 'Spawnling', status: 'Undiscovered', description: 'A stone-backed explorer with a sturdy horn.', color: 'construction' },
   { id: 'toxigon', name: 'Toxigon', category: 'Suspected hazardous waste', stage: 'Mutant', status: 'Undiscovered', description: 'A cautionary cloud. Remote-report only; never approach or handle.', color: 'hazard' },
-  { id: 'trash-titan', name: 'Trash Titan', category: 'Multiplayer raid boss', stage: 'Trash Titan', status: 'Raid encounter', description: 'A legendary challenge for a whole crew of rangers.', color: 'titan' },
+  { id: 'trash-titan', name: 'Trash Titan', category: 'Mixed waste · raid boss', stage: 'Trash Titan', status: 'Raid encounter', description: 'A legendary challenge for a whole crew of rangers.', color: 'titan' },
 ]
 
 function makeDemoPlayer(
@@ -147,10 +141,4 @@ export const demoRestoredZones: DemoRestoredZone[] = [
     status: 'Cleanup verified · demo',
     coordinates: [-0.146, 51.498],
   },
-]
-
-export const demoMapMissions = [
-  { id: 'map-canopy', title: 'Map the canopy', detail: 'Find two green markers', reward: 80, progress: 1, total: 2 },
-  { id: 'field-guide', title: 'Know your wild', detail: 'Open three field notes', reward: 100, progress: 1, total: 3 },
-  { id: 'safe-report', title: 'Keep a safe distance', detail: 'Review the remote-report safety note', reward: 60, progress: 0, total: 1 },
 ]

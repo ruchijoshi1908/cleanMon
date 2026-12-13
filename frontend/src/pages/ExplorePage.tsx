@@ -4,8 +4,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  BookOpen,
-  Check,
   CircleHelp,
   Compass,
   Footprints,
@@ -18,7 +16,6 @@ import {
   Sparkles,
   Target,
   X,
-  Zap,
 } from 'lucide-react'
 import { Button } from '../components/Button'
 import { DemoNotice } from '../components/DemoNotice'
@@ -26,24 +23,36 @@ import { InteractiveGameMap } from '../components/InteractiveGameMap'
 import { MonsterSprite } from '../components/MonsterSprite'
 import {
   demoMapCenter,
-  demoMapMissions,
   demoMonsters,
 } from '../store/demoGameData'
+import { demoMissions, getMissionProgress } from '../services/missionsDemo'
+import { useGameProgress } from '../store/useGameProgress'
 import type { DemoHotspot, DemoRestoredZone, GameMapSelection, GameScreen, MapCoordinates } from '../types/game'
 
 interface ExplorePageProps {
   onNavigate: (screen: GameScreen) => void
+  onStartEncounter: (monsterId: string) => void
 }
 
 type GeolocationStatus = 'idle' | 'requesting' | 'located' | 'denied' | 'unavailable' | 'unsupported' | 'error'
 
-export function ExplorePage({ onNavigate }: ExplorePageProps) {
+export function ExplorePage({ onNavigate, onStartEncounter }: ExplorePageProps) {
+  const { missionActivities, recordDemoMissionActivity } = useGameProgress()
   const [selectedItem, setSelectedItem] = useState<GameMapSelection | null>(null)
   const [locationStatus, setLocationStatus] = useState<GeolocationStatus>('idle')
   const [locationMessage, setLocationMessage] = useState('')
   const [playerLocation, setPlayerLocation] = useState<MapCoordinates | null>(null)
   const [demoPosition, setDemoPosition] = useState<MapCoordinates | null>(null)
   const [mapRetryToken, setMapRetryToken] = useState(0)
+  const explorationMission = demoMissions.find((mission) => mission.id === 'daily-explore')!
+  const explorationProgress = getMissionProgress(explorationMission, missionActivities)
+
+  function selectMapItem(selection: GameMapSelection) {
+    setSelectedItem(selection)
+    const itemId = selection.item.id
+    recordDemoMissionActivity('explore', itemId)
+    if (selection.kind === 'hotspot') recordDemoMissionActivity('report-view', itemId)
+  }
 
   function requestPlayerLocation() {
     if (!navigator.geolocation) {
@@ -123,7 +132,7 @@ export function ExplorePage({ onNavigate }: ExplorePageProps) {
             key={mapRetryToken}
             playerLocation={playerLocation}
             demoPosition={demoPosition}
-            onSelect={setSelectedItem}
+            onSelect={selectMapItem}
             onRetry={() => setMapRetryToken((token) => token + 1)}
           />
 
@@ -150,27 +159,25 @@ export function ExplorePage({ onNavigate }: ExplorePageProps) {
         </section>
 
         <aside className="map-side-column" aria-label="Explorer tools and field notes">
-          <SelectionPanel selection={selectedItem} onClose={() => setSelectedItem(null)} />
+          <SelectionPanel
+            selection={selectedItem}
+            onClose={() => setSelectedItem(null)}
+            onStartEncounter={onStartEncounter}
+          />
           <section className="map-side-card map-missions-card">
             <div className="map-side-heading">
               <span className="map-side-icon"><Target size={16} /></span>
-              <span><small>DEMO QUESTS</small><strong>Field missions</strong></span>
+              <span><small>LIVE DEMO QUEST</small><strong>{explorationMission.title}</strong></span>
               <span className="simulated-pill">SIMULATED</span>
             </div>
             <div className="map-mission-list">
-              {demoMapMissions.map((mission) => {
-                const MissionIcon = mission.id === 'map-canopy' ? MapPin : mission.id === 'field-guide' ? BookOpen : ShieldAlert
-                const isComplete = mission.progress >= mission.total
-                return (
-                  <div className="map-mission" key={mission.id}>
-                    <span className={`map-mission-icon ${mission.id === 'safe-report' ? 'map-mission-icon--safe' : ''}`}><MissionIcon size={15} /></span>
-                    <span className="map-mission-copy"><strong>{mission.title}</strong><small>{mission.detail}</small><i><b style={{ width: `${(mission.progress / mission.total) * 100}%` }} /></i></span>
-                    <span className="map-mission-reward">{isComplete ? <Check size={13} /> : <><Zap size={11} /> {mission.reward}</>}</span>
-                  </div>
-                )
-              })}
+              <div className="map-mission">
+                <span className="map-mission-icon"><MapPin size={15} /></span>
+                <span className="map-mission-copy"><strong>Open a fictional map marker</strong><small>{explorationProgress} / {explorationMission.target} field note</small><i><b style={{ width: `${(explorationProgress / explorationMission.target) * 100}%` }} /></i></span>
+                <span className="map-mission-reward">{explorationMission.rewardXp} XP</span>
+              </div>
             </div>
-            <p className="mission-demo-footnote">Progress and rewards are example values only.</p>
+            <Button className="map-mission-open" variant="secondary" onClick={() => onNavigate('missions')}>Open mission board</Button>
           </section>
 
           <section className="map-side-card map-restore-card">
@@ -224,7 +231,15 @@ function LegendItem({ className, label }: { className: string; label: string }) 
   return <span className="map-legend-item"><i className={className} />{label}</span>
 }
 
-function SelectionPanel({ selection, onClose }: { selection: GameMapSelection | null; onClose: () => void }) {
+function SelectionPanel({
+  selection,
+  onClose,
+  onStartEncounter,
+}: {
+  selection: GameMapSelection | null
+  onClose: () => void
+  onStartEncounter: (monsterId: string) => void
+}) {
   if (!selection) {
     return (
       <section className="map-selection-card map-selection-card--empty" aria-live="polite">
@@ -240,14 +255,20 @@ function SelectionPanel({ selection, onClose }: { selection: GameMapSelection | 
   return (
     <section className="map-selection-card" aria-live="polite">
       <button className="selection-close" type="button" aria-label="Close field note" onClick={onClose}><X size={15} /></button>
-      {selection.kind === 'hotspot' && <HotspotDetails hotspot={selection.item} />}
-      {selection.kind === 'monster' && <MonsterDetails monsterId={selection.item.id} />}
+      {selection.kind === 'hotspot' && <HotspotDetails hotspot={selection.item} onStartEncounter={onStartEncounter} />}
+      {selection.kind === 'monster' && <MonsterDetails monsterId={selection.item.id} onStartEncounter={onStartEncounter} />}
       {selection.kind === 'restored' && <RestoredDetails zone={selection.item} />}
     </section>
   )
 }
 
-function HotspotDetails({ hotspot }: { hotspot: DemoHotspot }) {
+function HotspotDetails({
+  hotspot,
+  onStartEncounter,
+}: {
+  hotspot: DemoHotspot
+  onStartEncounter: (monsterId: string) => void
+}) {
   const monster = demoMonsters.find((entry) => entry.id === hotspot.monsterId)
   const isHazardous = hotspot.monsterId === 'toxigon'
   return (
@@ -264,11 +285,22 @@ function HotspotDetails({ hotspot }: { hotspot: DemoHotspot }) {
         <div><dt>Status</dt><dd>{hotspot.status}</dd></div>
       </dl>
       <SafetyMessage hazardous={isHazardous} />
+      {monster && (
+        <Button className="map-encounter-button" onClick={() => onStartEncounter(monster.id)}>
+          <Sparkles size={14} /> {isHazardous ? 'Open remote-only encounter' : `Meet ${monster.name}`} <ArrowRight size={14} />
+        </Button>
+      )}
     </>
   )
 }
 
-function MonsterDetails({ monsterId }: { monsterId: string }) {
+function MonsterDetails({
+  monsterId,
+  onStartEncounter,
+}: {
+  monsterId: string
+  onStartEncounter: (monsterId: string) => void
+}) {
   const monster = demoMonsters.find((entry) => entry.id === monsterId)
   if (!monster) return null
   const isHazardous = monster.id === 'toxigon'
@@ -284,6 +316,9 @@ function MonsterDetails({ monsterId }: { monsterId: string }) {
         <div><dt>Discovery status</dt><dd>{monster.status}</dd></div>
       </dl>
       <SafetyMessage hazardous={isHazardous} />
+      <Button className="map-encounter-button" onClick={() => onStartEncounter(monster.id)}>
+        <Sparkles size={14} /> {isHazardous ? 'Open remote-only encounter' : 'Start demo encounter'} <ArrowRight size={14} />
+      </Button>
     </>
   )
 }

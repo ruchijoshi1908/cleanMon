@@ -30,3 +30,11 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## CleanMon GO demo missions
+
+The Missions page tracks simulated daily and weekly objectives from map marker views, scanner samples, successful virtual encounters, and completed educational questions. Rewards update the demo ranger's XP in the shared game-progress context. Mission activity and claimed rewards exist only in the current browser session and reset on reload; they are not saved to a server. Civic missions count viewing fictional hotspot details only—there is no report submission or cleanup action in this demo.
+
+## Multiplayer demo
+
+The Guild page uses fictional profiles, teams, requests, notifications, and Trash Titan raid state. Squad challenge progress is derived from the signed-in demo ranger's existing in-session game activities. The leaderboard's weekly XP view uses this session's recorded XP for the current demo player and clearly labelled sample scores for other fictional profiles. This repository has no `docs/API_CONTRACT.md`, backend service, or multiplayer API integration, so no social actions, presence, raid rewards, or rankings are server-backed. All demo multiplayer state resets when the app reloads.

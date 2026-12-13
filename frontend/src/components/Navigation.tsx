@@ -5,8 +5,10 @@ import {
   Home,
   Layers3,
   Leaf,
+  ListChecks,
   Trophy,
   UserRound,
+  UsersRound,
 } from 'lucide-react'
 import { Button } from './Button'
 import type { GameScreen } from '../types/game'
@@ -14,7 +16,9 @@ import type { GameScreen } from '../types/game'
 const links = [
   { label: 'Home', screen: 'home', icon: Home },
   { label: 'Explore', screen: 'explore', icon: Compass },
-  { label: 'Scanner', screen: 'scanner', icon: Camera },
+  { label: 'Scan', screen: 'scanner', icon: Camera },
+  { label: 'Missions', screen: 'missions', icon: ListChecks },
+  { label: 'Guild', screen: 'guild', icon: UsersRound },
   { label: 'Collection', screen: 'collection', icon: Layers3 },
   { label: 'Leaderboard', screen: 'leaderboard', icon: Trophy },
   { label: 'Profile', screen: 'profile', icon: UserRound },
@@ -51,7 +55,7 @@ export function Navigation({ activeScreen, onNavigate }: NavigationProps) {
         ))}
       </nav>
       <Button onClick={() => onNavigate(activeScreen === 'landing' ? 'home' : 'landing')} variant="secondary" className="nav-cta">
-        {activeScreen === 'landing' ? 'Enter the game' : 'Game intro'} <ArrowUpRight size={15} />
+        {activeScreen === 'landing' ? 'Play now' : 'World'} <ArrowUpRight size={15} />
       </Button>
     </header>
   )

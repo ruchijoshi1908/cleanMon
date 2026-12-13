@@ -1,0 +1,1004 @@
+.guild-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 26px 0 18px;
+}
+
+.guild-heading h1 {
+  margin: 0;
+  color: #edf4ed;
+  font-size: clamp(29px, 4vw, 42px);
+  font-weight: 620;
+  letter-spacing: -0.06em;
+}
+
+.guild-heading h1 span {
+  color: #91efa4;
+}
+
+.guild-heading .game-subtitle {
+  margin-top: 8px;
+}
+
+.guild-connection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(208, 190, 122, 0.18);
+  border-radius: 5px;
+  color: #b6aa80;
+  background: rgba(128, 108, 48, 0.075);
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+}
+
+.guild-connection > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d3bd70;
+}
+
+.guild-player-card,
+.guild-notifications,
+.guild-panel,
+.guild-raid-panel {
+  border: 1px solid rgba(201, 237, 206, 0.1);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(20, 42, 27, 0.82), rgba(11, 25, 16, 0.92));
+}
+
+.guild-player-card {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr) auto auto;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+}
+
+.guild-player-main {
+  min-width: 0;
+}
+
+.guild-overline {
+  color: #80d997;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.guild-player-main h2 {
+  margin: 4px 0;
+  color: #e8f2e8;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.guild-player-level {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  color: #a7b5a9;
+  font-size: 8px;
+}
+
+.guild-player-level svg {
+  color: #d9c56e;
+}
+
+.guild-player-main .xp-progress {
+  max-width: 370px;
+}
+
+.guild-player-stat {
+  min-width: 78px;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 8px;
+  border-left: 1px solid rgba(201, 237, 206, 0.08);
+}
+
+.guild-player-stat strong {
+  color: #e4efe4;
+  font-size: 18px;
+}
+
+.guild-player-stat small {
+  color: #819285;
+  font-size: 7px;
+  text-align: center;
+}
+
+.guild-private-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #9c9377;
+  font-size: 8px;
+}
+
+.guild-private-note svg {
+  color: #d2bd73;
+}
+
+.guild-notifications,
+.guild-panel {
+  min-width: 0;
+  padding: 15px;
+}
+
+.guild-notifications {
+  margin-top: 12px;
+}
+
+.guild-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.guild-section-icon {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(146, 230, 160, 0.17);
+  border-radius: 7px;
+  color: #97e9a5;
+  background: rgba(126, 223, 145, 0.07);
+}
+
+.guild-section-heading > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.guild-section-heading > div p {
+  margin: 0 0 4px;
+  color: #80d997;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.guild-section-heading h2 {
+  margin: 0;
+  color: #e5efe5;
+  font-size: 15px;
+  font-weight: 620;
+}
+
+.guild-section-caption {
+  color: #7d8d80;
+  font-size: 7px;
+}
+
+.guild-notification-list,
+.guild-challenge-list {
+  display: grid;
+  gap: 7px;
+}
+
+.guild-notification {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 29px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 5px;
+  background: rgba(6, 17, 10, 0.38);
+}
+
+.guild-notification--read {
+  opacity: 0.68;
+}
+
+.guild-notification-icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  color: #a4e9ad;
+  background: rgba(121, 215, 139, 0.09);
+}
+
+.guild-notification-icon--raid {
+  color: #d3bb76;
+  background: rgba(192, 154, 76, 0.1);
+}
+
+.guild-notification-icon--friend {
+  color: #9edbd0;
+}
+
+.guild-notification > div {
+  min-width: 0;
+}
+
+.guild-notification > div strong {
+  color: #cddacd;
+  font-size: 8px;
+  text-transform: capitalize;
+}
+
+.guild-notification > div p {
+  margin: 3px 0 0;
+  color: #899a8d;
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.guild-notification > button:not(.guild-dismiss) {
+  padding: 5px;
+  border: 0;
+  color: #9ce5a9;
+  background: transparent;
+  font-size: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.guild-notification .guild-dismiss {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  color: #849387;
+  background: transparent;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.guild-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.guild-panel {
+  height: 100%;
+}
+
+.guild-invite-card {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  padding: 10px;
+  border: 1px solid rgba(216, 194, 110, 0.18);
+  border-radius: 6px;
+  background: rgba(126, 105, 47, 0.07);
+}
+
+.guild-invite-card > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #d9d4b8;
+  font-size: 8px;
+  line-height: 1.45;
+}
+
+.guild-invite-card > span svg {
+  flex-shrink: 0;
+  color: #d8c66f;
+}
+
+.guild-invite-card > small {
+  color: #938b70;
+  font-size: 7px;
+}
+
+.guild-invite-card > div {
+  display: flex;
+  gap: 6px;
+}
+
+.guild-invite-card .button {
+  min-height: 28px;
+  padding-inline: 9px;
+  font-size: 7px;
+}
+
+.guild-create-form {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 6px;
+  background: rgba(6, 17, 10, 0.32);
+}
+
+.guild-create-form label {
+  color: #cddacd;
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.guild-create-form > div {
+  display: flex;
+  gap: 6px;
+}
+
+.guild-create-form input,
+.guild-search input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid rgba(201, 237, 206, 0.12);
+  border-radius: 5px;
+  outline: none;
+  color: #dce8dd;
+  background: rgba(5, 15, 9, 0.55);
+  font: inherit;
+}
+
+.guild-create-form input {
+  height: 34px;
+  padding: 0 9px;
+  font-size: 8px;
+}
+
+.guild-create-form input:focus,
+.guild-search:focus-within {
+  border-color: rgba(140, 235, 158, 0.36);
+}
+
+.guild-create-form .button {
+  min-height: 34px;
+  padding-inline: 10px;
+  font-size: 8px;
+  white-space: nowrap;
+}
+
+.guild-create-form > small,
+.guild-member-disclaimer,
+.guild-friends-note {
+  color: #78897c;
+  font-size: 7px;
+  line-height: 1.5;
+}
+
+.guild-active-team {
+  padding: 11px;
+  border: 1px solid rgba(124, 220, 143, 0.16);
+  border-radius: 6px;
+  background: rgba(6, 17, 10, 0.36);
+}
+
+.guild-active-team-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.guild-team-mark {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 6px;
+  color: #95e9a5;
+  background: rgba(113, 211, 132, 0.1);
+}
+
+.guild-active-team-header > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.guild-active-team-header h3 {
+  margin: 3px 0 0;
+  color: #e0ebe0;
+  font-size: 12px;
+}
+
+.guild-active-team-header .button {
+  min-height: 28px;
+  padding-inline: 7px;
+  font-size: 7px;
+}
+
+.guild-active-team > p {
+  margin: 9px 0;
+  color: #8c9c8e;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.guild-members {
+  display: grid;
+  gap: 7px;
+}
+
+.guild-team-member {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.guild-team-member .player-avatar {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+}
+
+.guild-team-member > span:last-child {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.guild-team-member strong {
+  overflow: hidden;
+  color: #d4e0d4;
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guild-team-member strong i {
+  color: #90e7a0;
+  font-size: 6px;
+  font-style: normal;
+}
+
+.guild-team-member small {
+  color: #7f9083;
+  font-size: 7px;
+}
+
+.guild-available-teams {
+  display: grid;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.guild-available-teams > h3,
+.guild-achievements h3,
+.guild-raid-participants h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  color: #cddacd;
+  font-size: 9px;
+}
+
+.guild-team-option {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 8px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 5px;
+  background: rgba(6, 17, 10, 0.25);
+}
+
+.guild-team-option > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.guild-team-option strong {
+  color: #cddacd;
+  font-size: 8px;
+}
+
+.guild-team-option small,
+.guild-team-option span {
+  color: #7f9083;
+  font-size: 7px;
+  line-height: 1.4;
+}
+
+.guild-team-option .button {
+  min-height: 28px;
+  padding-inline: 9px;
+  font-size: 7px;
+}
+
+.guild-team-option .button:disabled,
+.guild-invite-card .button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.guild-action-message {
+  margin: 8px 0;
+  color: #a4e7ac;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.guild-panel-intro {
+  margin: 0 0 11px;
+  color: #899a8d;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.guild-challenge {
+  padding: 9px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 5px;
+  background: rgba(6, 17, 10, 0.31);
+}
+
+.guild-challenge--complete {
+  border-color: rgba(124, 220, 143, 0.2);
+}
+
+.guild-challenge-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guild-challenge-title strong {
+  color: #d7e3d7;
+  font-size: 9px;
+}
+
+.guild-challenge-title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #91a294;
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.guild-challenge--complete .guild-challenge-title > span {
+  color: #9be4a5;
+}
+
+.guild-challenge > p {
+  margin: 4px 0 8px;
+  color: #829286;
+  font-size: 7px;
+  line-height: 1.45;
+}
+
+.guild-progress {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(207, 235, 209, 0.09);
+}
+
+.guild-progress > i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #64d984, #b2f3a5);
+  transition: width 180ms ease;
+}
+
+.guild-challenge-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: #728477;
+  font-size: 7px;
+  line-height: 1.4;
+}
+
+.guild-achievements {
+  display: grid;
+  gap: 7px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(201, 237, 206, 0.08);
+}
+
+.guild-achievements h3 svg {
+  color: #d8c66f;
+}
+
+.guild-achievements > p {
+  margin: 0;
+  color: #77887b;
+  font-size: 7px;
+}
+
+.guild-earned-achievement {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a5e8ad;
+  font-size: 7px;
+}
+
+.guild-raid-panel {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 175px;
+  align-items: center;
+  gap: 15px;
+  margin-top: 12px;
+  padding: 15px;
+  border-color: rgba(198, 169, 96, 0.15);
+  background:
+    radial-gradient(ellipse at 12% 50%, rgba(162, 123, 61, 0.11), transparent 42%),
+    linear-gradient(145deg, rgba(31, 35, 22, 0.88), rgba(13, 24, 16, 0.96));
+}
+
+.guild-raid-art {
+  min-height: 132px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  border: 1px solid rgba(208, 183, 103, 0.13);
+  border-radius: 7px;
+  background: rgba(7, 17, 11, 0.45);
+}
+
+.guild-raid-art .monster-scene {
+  width: 86px;
+  height: 86px;
+}
+
+.guild-raid-art > span {
+  color: #d0bd78;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.guild-raid-info {
+  min-width: 0;
+}
+
+.guild-raid-info h2 {
+  margin: 4px 0;
+  color: #f0e5bb;
+  font-size: 19px;
+}
+
+.guild-raid-info > p:not(.guild-overline):not(.guild-reward-preview):not(.guild-raid-safety) {
+  margin: 0 0 10px;
+  color: #9b9b84;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.guild-raid-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 6px;
+  color: #a5ad99;
+  font-size: 7px;
+}
+
+.guild-raid-status > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.guild-raid-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d5bd71;
+}
+
+.guild-raid-dot--complete {
+  background: #8fe6a0;
+}
+
+.guild-raid-info > .button {
+  min-height: 34px;
+  margin-top: 10px;
+  padding-inline: 11px;
+  font-size: 8px;
+}
+
+.guild-reward-preview,
+.guild-raid-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 8px 0 0;
+  color: #9c906b;
+  font-size: 7px;
+  line-height: 1.45;
+}
+
+.guild-reward-preview svg,
+.guild-raid-safety svg {
+  flex-shrink: 0;
+}
+
+.guild-raid-safety {
+  color: #8b9180;
+}
+
+.guild-raid-complete {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 9px;
+  padding: 9px;
+  border: 1px solid rgba(130, 221, 145, 0.18);
+  border-radius: 5px;
+  color: #a3e6ab;
+  background: rgba(73, 147, 84, 0.08);
+}
+
+.guild-raid-complete > span {
+  display: grid;
+  gap: 3px;
+}
+
+.guild-raid-complete strong {
+  font-size: 8px;
+}
+
+.guild-raid-complete small {
+  color: #8c9b8d;
+  font-size: 7px;
+  line-height: 1.45;
+}
+
+.guild-raid-participants {
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  padding-left: 13px;
+  border-left: 1px solid rgba(201, 237, 206, 0.08);
+}
+
+.guild-raid-participants > p,
+.guild-raid-participants > small {
+  margin: 0;
+  color: #7f9083;
+  font-size: 7px;
+  line-height: 1.5;
+}
+
+.guild-friends-panel {
+  margin-top: 12px;
+}
+
+.guild-friend-request,
+.guild-directory-player {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-bottom: 1px solid rgba(201, 237, 206, 0.07);
+}
+
+.guild-friend-request > .guild-team-member,
+.guild-directory-player > .guild-team-member {
+  min-width: 130px;
+  flex: 1;
+}
+
+.guild-friend-request > span:nth-child(2),
+.guild-profile-label {
+  color: #87988b;
+  font-size: 7px;
+}
+
+.guild-friend-request .button,
+.guild-directory-player .button {
+  min-height: 29px;
+  padding-inline: 8px;
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.guild-search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 35px;
+  margin: 9px 0 4px;
+  padding: 0 9px;
+  border: 1px solid rgba(201, 237, 206, 0.12);
+  border-radius: 5px;
+  color: #829486;
+  background: rgba(5, 15, 9, 0.45);
+}
+
+.guild-search input {
+  height: 32px;
+  border: 0;
+  background: transparent;
+  font-size: 8px;
+}
+
+.guild-friend-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9be4a5;
+  font-size: 7px;
+  white-space: nowrap;
+}
+
+.guild-friends-note {
+  margin: 9px 0 0;
+}
+
+.guild-empty {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 8px;
+  color: #829286;
+  font-size: 8px;
+}
+
+.guild-storage-note {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: #78877b;
+  font-size: 7px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.guild-storage-note svg {
+  flex-shrink: 0;
+}
+
+@media (max-width: 920px) {
+  .guild-raid-panel {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+
+  .guild-raid-participants {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 10px 0 0;
+    border-top: 1px solid rgba(201, 237, 206, 0.08);
+    border-left: 0;
+  }
+
+  .guild-raid-participants > small {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 760px) {
+  .guild-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    margin-top: 22px;
+  }
+
+  .guild-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .guild-player-card {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 9px;
+  }
+
+  .guild-player-card > .player-avatar {
+    width: 54px;
+    height: 54px;
+  }
+}
+
+@media (max-width: 520px) {
+  .guild-player-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 11px;
+  }
+
+  .guild-player-main h2 {
+    font-size: 14px;
+  }
+
+  .guild-player-stat {
+    min-width: 58px;
+    padding: 5px;
+  }
+
+  .guild-player-stat strong {
+    font-size: 15px;
+  }
+
+  .guild-player-stat small {
+    font-size: 6px;
+  }
+
+  .guild-player-stat:nth-of-type(4) {
+    display: none;
+  }
+
+  .guild-private-note {
+    font-size: 7px;
+  }
+
+  .guild-section-caption {
+    display: none;
+  }
+
+  .guild-notification {
+    grid-template-columns: 27px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .guild-notification .guild-dismiss {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .guild-notification > button:not(.guild-dismiss) {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .guild-raid-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guild-raid-art {
+    min-height: 104px;
+  }
+
+  .guild-raid-art .monster-scene {
+    width: 64px;
+    height: 64px;
+  }
+
+  .guild-raid-participants {
+    grid-column: auto;
+  }
+
+  .guild-friend-request,
+  .guild-directory-player {
+    flex-wrap: wrap;
+  }
+
+  .guild-friend-request > .guild-team-member,
+  .guild-directory-player > .guild-team-member {
+    flex-basis: 100%;
+  }
+
+  .guild-profile-label {
+    flex: 1;
+  }
+
+  .guild-challenge-footer,
+  .guild-raid-status {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

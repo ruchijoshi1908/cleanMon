@@ -21,11 +21,16 @@ import { Card } from '../components/Card'
 import { DemoNotice } from '../components/DemoNotice'
 import { MonsterSprite } from '../components/MonsterSprite'
 import { demoMonsters } from '../store/demoGameData'
+import { useGameProgress } from '../store/useGameProgress'
 import { demoDetectionCount, getDemoDetection, type ScannerDemoDetection } from '../services/scannerDemo'
 
 type CameraStatus = 'idle' | 'requesting' | 'ready' | 'denied' | 'unavailable' | 'unsupported' | 'error'
 type ScanStatus = 'idle' | 'scanning' | 'complete'
 type ImageSource = 'camera' | 'upload'
+
+interface ScannerPageProps {
+  onStartEncounter: (monsterId: string) => void
+}
 
 interface LocalImagePreview {
   url: string
@@ -33,7 +38,8 @@ interface LocalImagePreview {
   source: ImageSource
 }
 
-export function ScannerPage() {
+export function ScannerPage({ onStartEncounter }: ScannerPageProps) {
+  const { recordDemoMissionActivity } = useGameProgress()
   const videoRef = useRef<HTMLVideoElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const streamRef = useRef<MediaStream | null>(null)
@@ -201,7 +207,9 @@ export function ScannerPage() {
     const resultIndex = scanIndex
     scanTimerRef.current = window.setTimeout(() => {
       if (!mountedRef.current) return
-      setDetection(getDemoDetection(resultIndex))
+      const result = getDemoDetection(resultIndex)
+      setDetection(result)
+      recordDemoMissionActivity('scan', result.category)
       setScanIndex((index) => index + 1)
       setScanStatus('complete')
       scanTimerRef.current = null
@@ -395,6 +403,13 @@ export function ScannerPage() {
                     </div>
                   )}
                   <p className="result-demo-disclaimer">SIMULATED RESULT · This sample cycles through canned data and does not analyze your image.</p>
+                  <Button
+                    className="scanner-encounter-button"
+                    variant="secondary"
+                    onClick={() => onStartEncounter(detectedMonster.id)}
+                  >
+                    <Sparkles size={14} /> {isHazardousResult ? 'Open remote-only encounter' : `Meet ${detectedMonster.name}`} <ArrowRight size={14} />
+                  </Button>
                 </motion.div>
               ) : (
                 <motion.div
