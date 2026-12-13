@@ -1,4 +1,4 @@
-﻿# CleanMon GO — Start FastAPI Backend (Windows)
+# CleanMon GO — Start FastAPI Backend (Windows)
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $BackendDir = Join-Path $RepoRoot "backend"
 $VenvUvicorn = Join-Path $BackendDir ".venv\Scripts\uvicorn.exe"

@@ -1,4 +1,4 @@
-﻿# CleanMon GO — Windows Demo Readiness Check
+# CleanMon GO — Windows Demo Readiness Check
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $BackendDir = Join-Path $RepoRoot "backend"
