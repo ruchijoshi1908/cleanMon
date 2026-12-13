@@ -1,16 +1,8 @@
-import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 
 client = TestClient(app)
-
-UNIMPLEMENTED_ROUTES = [
-    ("GET", "/api/authority/lookup"),
-    ("POST", "/api/complaints"),
-    ("GET", "/api/complaints/123"),
-    ("POST", "/api/cleanup/verify"),
-]
 
 
 def test_all_15_planned_routes_registered():
@@ -34,13 +26,3 @@ def test_all_15_planned_routes_registered():
         "/api/intel/metrics",
     }
     assert expected_paths.issubset(set(paths.keys()))
-
-
-@pytest.mark.parametrize("method,path", UNIMPLEMENTED_ROUTES)
-def test_unimplemented_endpoints_return_501(method: str, path: str):
-    response = client.request(method, path)
-    assert response.status_code == 501
-    body = response.json()
-    assert body["success"] is False
-    assert body["error"]["code"] == "FEATURE_NOT_IMPLEMENTED"
-    assert isinstance(body["error"]["message"], str)
