@@ -1,11 +1,11 @@
 from fastapi import APIRouter
 
-from app.core.exceptions import NotImplementedFeatureError
+from app.services.leaderboard_service import get_impact_metrics as fetch_impact_metrics
 
 router = APIRouter(prefix="/impact", tags=["Impact"])
 
 
 @router.get("")
-async def get_impact_metrics() -> None:
-    """Retrieve real-world cleanup impact metrics (Phase 4)."""
-    raise NotImplementedFeatureError("Impact metrics will be implemented in Phase 4.")
+async def get_impact_metrics() -> dict:
+    """Retrieve real-world cleanup impact metrics."""
+    return fetch_impact_metrics()

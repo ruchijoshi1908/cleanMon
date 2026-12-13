@@ -6,18 +6,10 @@ from app.main import app
 client = TestClient(app)
 
 UNIMPLEMENTED_ROUTES = [
-    ("POST", "/api/hotspots"),
-    ("GET", "/api/hotspots/nearby"),
-    ("GET", "/api/monsters"),
-    ("POST", "/api/monsters/123/capture"),
-    ("POST", "/api/evidence/verify"),
     ("GET", "/api/authority/lookup"),
     ("POST", "/api/complaints"),
     ("GET", "/api/complaints/123"),
-    ("POST", "/api/raids/123/join"),
     ("POST", "/api/cleanup/verify"),
-    ("GET", "/api/leaderboard"),
-    ("GET", "/api/impact"),
 ]
 
 

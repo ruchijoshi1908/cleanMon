@@ -3,7 +3,8 @@
 from app.schemas.common import MonsterSpecies, WasteType
 
 # Explicit mapping from waste-trained model class names to CleanMon GO WasteType.
-# Unsupported or ambiguous classes map to WasteType.UNKNOWN (sent for manual review).
+# Unsupported or ambiguous classes (glass, paper, cardboard, metal, clothes, shoes, trash)
+# map to WasteType.UNKNOWN so they enter manual review rather than being misclassified.
 LABEL_TO_WASTE_TYPE: dict[str, WasteType] = {
     "plastic": WasteType.PLASTIC,
     "plastic_bottle": WasteType.PLASTIC,
@@ -17,16 +18,6 @@ LABEL_TO_WASTE_TYPE: dict[str, WasteType] = {
     "battery": WasteType.SUSPECTED_HAZARDOUS,
     "construction": WasteType.CONSTRUCTION,
     "rubble": WasteType.CONSTRUCTION,
-    "glass": WasteType.CONSTRUCTION,
-    "brown-glass": WasteType.CONSTRUCTION,
-    "green-glass": WasteType.CONSTRUCTION,
-    "white-glass": WasteType.CONSTRUCTION,
-    "metal": WasteType.MIXED,
-    "paper": WasteType.ORGANIC,
-    "cardboard": WasteType.ORGANIC,
-    "clothes": WasteType.MIXED,
-    "shoes": WasteType.MIXED,
-    "trash": WasteType.MIXED,
 }
 
 WASTE_TO_MONSTER: dict[WasteType, MonsterSpecies] = {
@@ -69,8 +60,7 @@ def recommend_monster(
     if waste_type == WasteType.SUSPECTED_HAZARDOUS:
         return MonsterSpecies.TOXIGON, True
     if waste_type == WasteType.MIXED:
-        # Trash Titan is recommended only for sufficiently severe mixed waste
         if severity_score >= 60.0:
             return MonsterSpecies.TRASH_TITAN, False
-        return MonsterSpecies.PLASTIGON, False
+        return None, False
     return WASTE_TO_MONSTER.get(waste_type), False
