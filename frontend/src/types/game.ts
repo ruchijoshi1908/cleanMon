@@ -1,4 +1,4 @@
-export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'landing'
+export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'reports' | 'landing'
 
 export type EvolutionStage = 'Spawnling' | 'Mutant' | 'Trash Titan'
 export type DiscoveryStatus = 'Discovered' | 'Nearby' | 'Undiscovered' | 'Raid encounter'
@@ -33,6 +33,44 @@ export interface LeaderboardEntry {
 
 export type MapCoordinates = [longitude: number, latitude: number]
 
+export const civicReportCategories = [
+  'Plastic',
+  'Organic',
+  'E-waste',
+  'Construction waste',
+  'Mixed waste',
+  'Suspected hazardous waste',
+] as const
+
+export type CivicReportCategory = typeof civicReportCategories[number]
+export type CivicReportStatus = 'submitted' | 'acknowledged' | 'in-progress' | 'resolved'
+export type CivicReportLocationSource = 'gps' | 'manual'
+
+export interface CivicReportLocation {
+  description: string
+  coordinates: MapCoordinates | null
+  source: CivicReportLocationSource
+}
+
+export interface CivicReportTimelineEntry {
+  status: CivicReportStatus
+  occurredAt: number
+  message: string
+}
+
+export interface CivicReport {
+  id: string
+  category: CivicReportCategory
+  description: string
+  photoDataUrl: string | null
+  location: CivicReportLocation
+  submittedAt: number
+  status: CivicReportStatus
+  timeline: CivicReportTimelineEntry[]
+}
+
+export type CivicReportInput = Omit<CivicReport, 'id' | 'submittedAt' | 'status' | 'timeline'>
+
 export type HotspotSeverity = 'newly-reported' | 'confirmed' | 'severe' | 'raid-boss'
 
 export interface DemoHotspot {
@@ -63,3 +101,4 @@ export type GameMapSelection =
   | { kind: 'hotspot'; item: DemoHotspot }
   | { kind: 'monster'; item: Monster }
   | { kind: 'restored'; item: DemoRestoredZone }
+  | { kind: 'report'; item: CivicReport }

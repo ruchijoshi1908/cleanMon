@@ -37,7 +37,7 @@ interface ExplorePageProps {
 type GeolocationStatus = 'idle' | 'requesting' | 'located' | 'denied' | 'unavailable' | 'unsupported' | 'error'
 
 export function ExplorePage({ onNavigate, onStartEncounter }: ExplorePageProps) {
-  const { missionActivities, recordDemoMissionActivity } = useGameProgress()
+  const { missionActivities, recordDemoMissionActivity, civicReports } = useGameProgress()
   const [selectedItem, setSelectedItem] = useState<GameMapSelection | null>(null)
   const [locationStatus, setLocationStatus] = useState<GeolocationStatus>('idle')
   const [locationMessage, setLocationMessage] = useState('')
@@ -51,7 +51,9 @@ export function ExplorePage({ onNavigate, onStartEncounter }: ExplorePageProps) 
     setSelectedItem(selection)
     const itemId = selection.item.id
     recordDemoMissionActivity('explore', itemId)
-    if (selection.kind === 'hotspot') recordDemoMissionActivity('report-view', itemId)
+    if (selection.kind === 'hotspot' || selection.kind === 'report') {
+      recordDemoMissionActivity('report-view', itemId)
+    }
   }
 
   function requestPlayerLocation() {
@@ -132,6 +134,7 @@ export function ExplorePage({ onNavigate, onStartEncounter }: ExplorePageProps) 
             key={mapRetryToken}
             playerLocation={playerLocation}
             demoPosition={demoPosition}
+            reports={civicReports}
             onSelect={selectMapItem}
             onRetry={() => setMapRetryToken((token) => token + 1)}
           />
@@ -163,6 +166,7 @@ export function ExplorePage({ onNavigate, onStartEncounter }: ExplorePageProps) 
             selection={selectedItem}
             onClose={() => setSelectedItem(null)}
             onStartEncounter={onStartEncounter}
+            onNavigate={onNavigate}
           />
           <section className="map-side-card map-missions-card">
             <div className="map-side-heading">
@@ -235,10 +239,12 @@ function SelectionPanel({
   selection,
   onClose,
   onStartEncounter,
+  onNavigate,
 }: {
   selection: GameMapSelection | null
   onClose: () => void
   onStartEncounter: (monsterId: string) => void
+  onNavigate: (screen: GameScreen) => void
 }) {
   if (!selection) {
     return (
@@ -258,6 +264,7 @@ function SelectionPanel({
       {selection.kind === 'hotspot' && <HotspotDetails hotspot={selection.item} onStartEncounter={onStartEncounter} />}
       {selection.kind === 'monster' && <MonsterDetails monsterId={selection.item.id} onStartEncounter={onStartEncounter} />}
       {selection.kind === 'restored' && <RestoredDetails zone={selection.item} />}
+      {selection.kind === 'report' && <ReportDetails report={selection.item} onNavigate={onNavigate} />}
     </section>
   )
 }
@@ -332,6 +339,36 @@ function RestoredDetails({ zone }: { zone: DemoRestoredZone }) {
       <span className="map-status-pill map-status-pill--restored">{zone.status}</span>
       <p className="restoration-message">{zone.restorationMessage}</p>
       <SafetyMessage />
+    </>
+  )
+}
+
+function ReportDetails({
+  report,
+  onNavigate,
+}: {
+  report: Extract<GameMapSelection, { kind: 'report' }>['item']
+  onNavigate: (screen: GameScreen) => void
+}) {
+  return (
+    <>
+      <div className="map-card-kicker"><span className="map-status-dot" /> CIVIC REPORT · SIMULATED</div>
+      <h2 className="monster-detail-name">{report.id}</h2>
+      <dl className="map-details-list">
+        <div><dt>Waste category</dt><dd>{report.category}</dd></div>
+        <div><dt>Status</dt><dd>{report.status.replace('-', ' ')}</dd></div>
+        <div><dt>Description</dt><dd>{report.description}</dd></div>
+        <div><dt>Location</dt><dd>{report.location.description}</dd></div>
+        <div><dt>Submitted</dt><dd>{new Date(report.submittedAt).toLocaleDateString()}</dd></div>
+        <div><dt>Authority</dt><dd>Authority information unavailable.</dd></div>
+      </dl>
+      <div className="selection-safety">
+        <ShieldAlert size={14} />
+        <span>This local demo marker is not a verified hotspot. A report does not mean waste was cleaned or a zone restored.</span>
+      </div>
+      <Button className="map-encounter-button" variant="secondary" onClick={() => onNavigate('reports')}>
+        Open report history <ArrowRight size={14} />
+      </Button>
     </>
   )
 }

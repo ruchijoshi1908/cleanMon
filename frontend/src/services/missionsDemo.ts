@@ -1,7 +1,7 @@
 export type MissionScope = 'daily' | 'weekly'
 export type MissionCategory = 'Exploration' | 'Scanner' | 'Encounter' | 'Civic responsibility' | 'Education'
 export type MissionDifficulty = 'Easy' | 'Medium' | 'Hard'
-export type MissionActivityType = 'explore' | 'scan' | 'encounter' | 'report-view' | 'lesson'
+export type MissionActivityType = 'explore' | 'scan' | 'encounter' | 'report-view' | 'report-submit' | 'lesson'
 
 export interface MissionActivity {
   type: MissionActivityType
@@ -69,6 +69,18 @@ export const demoMissions: DemoMission[] = [
     rewardXp: 30,
     target: 1,
     activityType: 'report-view',
+    uniqueValues: true,
+  },
+  {
+    id: 'daily-report-submit',
+    scope: 'daily',
+    title: 'Submit a civic demo report',
+    description: 'Create a local demo report. It is not sent to an authority.',
+    category: 'Civic responsibility',
+    difficulty: 'Easy',
+    rewardXp: 30,
+    target: 1,
+    activityType: 'report-submit',
     uniqueValues: true,
   },
   {

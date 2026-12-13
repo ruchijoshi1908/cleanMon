@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { demoMonsters, demoPlayer } from './demoGameData'
 import { DEMO_CAPTURE_XP, GameProgressContext, type CaptureReward, type MissionClaimResult } from './gameProgress'
-import type { DemoPlayer, Monster } from '../types/game'
+import type { CivicReport, CivicReportInput, DemoPlayer, Monster } from '../types/game'
 import {
   demoMissions,
   getMissionPeriodKey,
@@ -18,6 +18,10 @@ import {
   getDemoTeamChallengeProgress,
   type DemoTeam,
 } from '../services/multiplayerDemo'
+import {
+  advanceDemoReportStatus as advanceReportStatus,
+  createDemoReport,
+} from '../services/reportsDemo'
 
 interface ProgressState {
   player: DemoPlayer
@@ -28,6 +32,7 @@ interface ProgressState {
   missionNotice: string | null
   xpEvents: { amount: number; occurredAt: number }[]
   multiplayer: ReturnType<typeof createInitialDemoMultiplayerState>
+  civicReports: CivicReport[]
 }
 
 const initialState: ProgressState = {
@@ -39,6 +44,7 @@ const initialState: ProgressState = {
   missionNotice: null,
   xpEvents: [],
   multiplayer: createInitialDemoMultiplayerState(),
+  civicReports: [],
 }
 
 function addDemoNotifications(
@@ -141,6 +147,36 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
     progressRef.current = nextProgress
     setProgress(nextProgress)
   }, [appendMissionActivity])
+
+  const submitDemoReport = useCallback((input: CivicReportInput) => {
+    const current = progressRef.current
+    const report = createDemoReport(current.civicReports, input)
+    const nextProgress = appendMissionActivity(current, 'report-submit', report.id)
+    const updatedProgress = {
+      ...nextProgress,
+      civicReports: [report, ...current.civicReports],
+    }
+    progressRef.current = updatedProgress
+    setProgress(updatedProgress)
+    return report
+  }, [appendMissionActivity])
+
+  const advanceDemoReportStatus = useCallback((reportId: string): boolean => {
+    const current = progressRef.current
+    const report = current.civicReports.find((entry) => entry.id === reportId)
+    if (!report) return false
+    const updatedReport = advanceReportStatus(report)
+    if (updatedReport === report) return false
+    const updatedProgress = {
+      ...current,
+      civicReports: current.civicReports.map((entry) => (
+        entry.id === reportId ? updatedReport : entry
+      )),
+    }
+    progressRef.current = updatedProgress
+    setProgress(updatedProgress)
+    return true
+  }, [])
 
   const claimDemoMissionReward = useCallback((missionId: string): MissionClaimResult => {
     const current = progressRef.current
@@ -405,8 +441,11 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       ...progress,
+      civicReports: progress.civicReports,
       registerDemoCapture,
       recordDemoMissionActivity,
+      submitDemoReport,
+      advanceDemoReportStatus,
       claimDemoMissionReward,
       dismissMissionNotice,
       xpEvents: progress.xpEvents,
@@ -425,6 +464,8 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       progress,
       registerDemoCapture,
       recordDemoMissionActivity,
+      submitDemoReport,
+      advanceDemoReportStatus,
       claimDemoMissionReward,
       dismissMissionNotice,
       createDemoTeam,

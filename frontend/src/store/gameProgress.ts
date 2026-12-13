@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { DemoPlayer, Monster } from '../types/game'
+import type { CivicReport, CivicReportInput, DemoPlayer, Monster } from '../types/game'
 import type { MissionActivity, MissionActivityType } from '../services/missionsDemo'
 import type { DemoMultiplayerState } from '../services/multiplayerDemo'
 
@@ -29,8 +29,11 @@ export interface GameProgressValue {
   missionNotice: string | null
   xpEvents: { amount: number; occurredAt: number }[]
   multiplayer: DemoMultiplayerState
+  civicReports: CivicReport[]
   registerDemoCapture: (monsterId: string) => CaptureReward
   recordDemoMissionActivity: (type: MissionActivityType, value: string) => void
+  submitDemoReport: (input: CivicReportInput) => CivicReport
+  advanceDemoReportStatus: (reportId: string) => boolean
   claimDemoMissionReward: (missionId: string) => MissionClaimResult
   dismissMissionNotice: () => void
   createDemoTeam: (name: string) => DemoTeamCreationResult

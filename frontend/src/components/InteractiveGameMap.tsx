@@ -16,11 +16,12 @@ import {
   demoMonsters,
   demoRestoredZones,
 } from '../store/demoGameData'
-import type { GameMapSelection, MapCoordinates } from '../types/game'
+import type { CivicReport, GameMapSelection, MapCoordinates } from '../types/game'
 
 interface InteractiveGameMapProps {
   playerLocation: MapCoordinates | null
   demoPosition: MapCoordinates | null
+  reports: CivicReport[]
   onSelect: (selection: GameMapSelection) => void
   onRetry: () => void
 }
@@ -57,12 +58,14 @@ const mapStyle: StyleSpecification = {
 export function InteractiveGameMap({
   playerLocation,
   demoPosition,
+  reports,
   onSelect,
   onRetry,
 }: InteractiveGameMapProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const mapMarkersRef = useRef<MapLibreMarker[]>([])
+  const reportMarkersRef = useRef<MapLibreMarker[]>([])
   const playerMarkerRef = useRef<MapLibreMarker | null>(null)
   const demoMarkerRef = useRef<MapLibreMarker | null>(null)
   const onSelectRef = useRef(onSelect)
@@ -196,6 +199,8 @@ export function InteractiveGameMap({
     return () => {
       mapMarkersRef.current.forEach((marker) => marker.remove())
       mapMarkersRef.current = []
+      reportMarkersRef.current.forEach((marker) => marker.remove())
+      reportMarkersRef.current = []
       playerMarkerRef.current?.remove()
       playerMarkerRef.current = null
       demoMarkerRef.current?.remove()
@@ -204,6 +209,40 @@ export function InteractiveGameMap({
       mapRef.current = null
     }
   }, [])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !mapReady) return
+
+    reportMarkersRef.current.forEach((marker) => marker.remove())
+    reportMarkersRef.current = []
+    for (const report of reports) {
+      if (!report.location.coordinates) continue
+      const element = document.createElement('button')
+      element.type = 'button'
+      element.className = 'map-marker map-marker--hotspot map-marker--newly-reported map-marker--civic-report'
+      element.setAttribute(
+        'aria-label',
+        `${report.id}, civic demo report, ${report.category}, ${report.status.replace('-', ' ')} status`,
+      )
+      const icon = document.createElement('span')
+      icon.className = 'map-marker-symbol'
+      icon.setAttribute('aria-hidden', 'true')
+      const label = document.createElement('span')
+      label.className = 'map-marker-label'
+      label.textContent = `${report.category} report`
+      element.append(icon, label)
+      element.addEventListener('click', (event) => {
+        event.stopPropagation()
+        onSelectRef.current({ kind: 'report', item: report })
+      })
+      reportMarkersRef.current.push(
+        new MapLibreMarker({ element, anchor: 'center' })
+          .setLngLat(report.location.coordinates)
+          .addTo(map),
+      )
+    }
+  }, [mapReady, reports])
 
   useEffect(() => {
     const map = mapRef.current

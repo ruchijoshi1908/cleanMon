@@ -1,6 +1,7 @@
 import {
   ArrowUpRight,
   Camera,
+  ClipboardList,
   Compass,
   Home,
   Layers3,
@@ -17,6 +18,7 @@ const links = [
   { label: 'Home', screen: 'home', icon: Home },
   { label: 'Explore', screen: 'explore', icon: Compass },
   { label: 'Scan', screen: 'scanner', icon: Camera },
+  { label: 'Reports', screen: 'reports', icon: ClipboardList },
   { label: 'Missions', screen: 'missions', icon: ListChecks },
   { label: 'Guild', screen: 'guild', icon: UsersRound },
   { label: 'Collection', screen: 'collection', icon: Layers3 },
