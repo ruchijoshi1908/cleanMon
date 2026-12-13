@@ -1,0 +1,1 @@
+"""CleanMon GO Backend Application."""
