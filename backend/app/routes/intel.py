@@ -1,11 +1,13 @@
 from fastapi import APIRouter
 
-from app.core.exceptions import NotImplementedFeatureError
+from app.schemas.ai import IntelMetricsResponse
+from app.services.intel_metrics import get_metrics_collector
 
 router = APIRouter(prefix="/intel", tags=["Intel"])
 
 
-@router.get("/metrics")
-async def get_intel_metrics() -> None:
-    """Retrieve Intel OpenVINO inference metrics (Phase 2)."""
-    raise NotImplementedFeatureError("Intel OpenVINO metrics will be implemented in Phase 2.")
+@router.get("/metrics", response_model=IntelMetricsResponse)
+async def get_intel_metrics() -> IntelMetricsResponse:
+    """Retrieve actual measured Intel OpenVINO inference metrics."""
+    snapshot = get_metrics_collector().snapshot()
+    return IntelMetricsResponse(**snapshot)

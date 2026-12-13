@@ -5,9 +5,7 @@ from app.main import app
 
 client = TestClient(app)
 
-PLANNED_ROUTES = [
-    ("GET", "/api/health"),
-    ("POST", "/api/ai/detect"),
+UNIMPLEMENTED_ROUTES = [
     ("POST", "/api/hotspots"),
     ("GET", "/api/hotspots/nearby"),
     ("GET", "/api/monsters"),
@@ -20,7 +18,6 @@ PLANNED_ROUTES = [
     ("POST", "/api/cleanup/verify"),
     ("GET", "/api/leaderboard"),
     ("GET", "/api/impact"),
-    ("GET", "/api/intel/metrics"),
 ]
 
 
@@ -47,7 +44,7 @@ def test_all_15_planned_routes_registered():
     assert expected_paths.issubset(set(paths.keys()))
 
 
-@pytest.mark.parametrize("method,path", PLANNED_ROUTES[1:])
+@pytest.mark.parametrize("method,path", UNIMPLEMENTED_ROUTES)
 def test_unimplemented_endpoints_return_501(method: str, path: str):
     response = client.request(method, path)
     assert response.status_code == 501

@@ -12,7 +12,7 @@ def test_health_endpoint_returns_200():
     assert data["status"] == "ok"
     assert data["service"] == "cleanmon-go-api"
     assert data["version"] == "0.1.0"
-    assert data["ai_ready"] is False
+    assert isinstance(data["ai_ready"], bool)
     assert isinstance(data["database_ready"], bool)
 
 

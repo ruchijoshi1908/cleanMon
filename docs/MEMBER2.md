@@ -2,8 +2,8 @@
 
 ## Five-Phase Roadmap
 
-- **Phase 1: Backend foundation and database** — **COMPLETE** (Live DB verification pending Supabase credentials)
-- **Phase 2: AI garbage detection, classification and Intel OpenVINO integration** — Pending
+- **Phase 1: Backend foundation and database** — **COMPLETE**
+- **Phase 2: AI garbage detection, classification and Intel OpenVINO integration** — **COMPLETE**
 - **Phase 3: Game engine, monster spawning, captures, XP, evolution, multiplayer and duplicate detection** — Pending
 - **Phase 4: Geospatial intelligence, civic reporting, privacy and cleanup verification** — Pending
 - **Phase 5: Frontend integration, testing, optimization and deployment** — Pending

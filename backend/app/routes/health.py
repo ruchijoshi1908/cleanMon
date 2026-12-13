@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from app.ai.model_loader import OpenVINOModelLoader, get_model_loader
 from app.core.config import Settings, get_settings
 from app.core.database import SupabaseManager, get_db_manager
 from app.schemas.common import HealthResponse
@@ -13,10 +14,11 @@ router = APIRouter(tags=["Health"])
 async def health_check(
     settings: Annotated[Settings, Depends(get_settings)],
     db_manager: Annotated[SupabaseManager, Depends(get_db_manager)],
+    model_loader: Annotated[OpenVINOModelLoader, Depends(get_model_loader)],
 ) -> HealthResponse:
     """Return service health and actual AI/database readiness."""
     db_ready = db_manager.check_connectivity()
-    ai_ready = bool(settings.AI_ENABLED and settings.AI_MODEL_PATH.strip())
+    ai_ready = model_loader.initialize() if settings.AI_ENABLED else False
     return HealthResponse(
         status="ok",
         service="cleanmon-go-api",
