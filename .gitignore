@@ -1,0 +1,43 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Test & linter caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local logs
+*.log
+logs/
+
+# AI model weights, datasets & uploaded photos
+backend/models/*.onnx
+backend/models/*.xml
+backend/models/*.bin
+backend/models/*.pt
+backend/models/*.pth
+backend/models/*.tflite
+datasets/*
+!datasets/README.md
+uploads/
+*.jpg
+*.jpeg
+*.png
+*.webp
