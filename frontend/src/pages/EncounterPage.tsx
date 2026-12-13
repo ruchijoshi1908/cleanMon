@@ -17,7 +17,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
 import { DemoNotice } from '../components/DemoNotice'
 import { MonsterSprite } from '../components/MonsterSprite'
-import { DEMO_CAPTURE_XP } from '../store/gameProgress'
+import { DEMO_CAPTURE_XP, type CaptureReward } from '../store/gameProgress'
 import { useGameProgress } from '../store/useGameProgress'
 import type { Monster } from '../types/game'
 
@@ -49,7 +49,7 @@ export function EncounterPage({ monsterId, onBack, onViewCollection, onReturnToM
   const [hits, setHits] = useState(0)
   const [misses, setMisses] = useState(0)
   const [feedback, setFeedback] = useState('Press when the moving signal enters the green zone.')
-  const [reward, setReward] = useState<{ xpReward: number; addedToCollection: boolean } | null>(null)
+  const [reward, setReward] = useState<CaptureReward | null>(null)
 
   useEffect(() => {
     if (mode !== 'challenge') return
@@ -177,7 +177,10 @@ export function EncounterPage({ monsterId, onBack, onViewCollection, onReturnToM
                     <span className="encounter-category">{monster.category}</span>
                     <h2>{monster.name}</h2>
                   </div>
-                  <span className={`encounter-stage encounter-stage--${monster.stage.toLowerCase().replace(' ', '-')}`}>{monster.stage}</span>
+                  <span className="encounter-tags">
+                    <span className={`monster-rarity monster-rarity--${monster.rarity.toLowerCase()}`}>{monster.rarity}</span>
+                    <span className={`encounter-stage encounter-stage--${monster.stage.toLowerCase().replace(' ', '-')}`}>{monster.stage}</span>
+                  </span>
                 </div>
 
                 <dl className="encounter-facts">
@@ -268,7 +271,7 @@ function SuccessScene({
   reward,
 }: {
   monster: Monster
-  reward: { xpReward: number; addedToCollection: boolean } | null
+  reward: CaptureReward | null
 }) {
   return (
     <>
@@ -285,6 +288,7 @@ function SuccessScene({
       <span className="success-stamp"><Trophy size={14} /> ENCOUNTER COMPLETE · DEMO</span>
       <p className="game-kicker">NICE WORK, RANGER</p>
       <h1>{monster.name} <span>{reward?.addedToCollection ? 'joined your guide!' : 'captured again!'}</span></h1>
+      <span className={`monster-rarity monster-rarity--${monster.rarity.toLowerCase()}`}>{monster.rarity}</span>
       <p className="encounter-result-copy">
         {reward?.addedToCollection
           ? 'A new friend is now in your field guide. Your virtual encounter changed no real-world hotspot or cleanup status.'
@@ -292,10 +296,17 @@ function SuccessScene({
       </p>
       <div className="success-reward-card">
         <span className="success-reward-icon"><Zap size={18} /></span>
-        <span><small>DEMO REWARD</small><strong>+{reward?.xpReward ?? 0} XP</strong></span>
+        <span>
+          <small>DEMO REWARD</small>
+          <strong>+{(reward?.xpReward ?? 0) + (reward?.raidRewardXp ?? 0)} XP</strong>
+          {Boolean(reward?.raidRewardXp) && <small>Includes +{reward?.raidRewardXp} one-time raid XP</small>}
+        </span>
         <span className="success-reward-divider" />
         <span><small>FIELD GUIDE</small><strong>{reward?.addedToCollection ? 'Added!' : 'Already found'}</strong></span>
       </div>
+      {reward?.newAchievements.length ? (
+        <p className="encounter-achievement-note">Achievement unlocked · {reward.newAchievements.join(', ')} · demo</p>
+      ) : null}
     </>
   )
 }

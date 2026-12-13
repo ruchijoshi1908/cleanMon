@@ -6,6 +6,7 @@ import type {
   CivicReport,
   CivicReportInput,
   DemoPlayer,
+  EvolutionStage,
   Monster,
 } from '../types/game'
 import type { CleanupSubmissionResult } from '../services/cleanupVerificationDemo'
@@ -17,6 +18,16 @@ export const DEMO_CAPTURE_XP = 150
 export interface CaptureReward {
   addedToCollection: boolean
   xpReward: number
+  raidRewardXp: number
+  newAchievements: string[]
+}
+
+export type EvolutionResult =
+  | { evolved: true; previousStage: EvolutionStage; nextStage: EvolutionStage; rewardXp: number }
+  | { evolved: false; reason: string }
+
+export interface EvolutionActivityStarts {
+  [monsterId: string]: number
 }
 
 export interface MissionClaimResult {
@@ -33,6 +44,7 @@ export interface GameProgressValue {
   player: DemoPlayer
   monsters: Monster[]
   capturedMonsterIds: string[]
+  evolutionActivityStarts: EvolutionActivityStarts
   missionActivities: MissionActivity[]
   missionClaimedIds: string[]
   missionNotice: string | null
@@ -42,6 +54,7 @@ export interface GameProgressValue {
   cleanupSubmissions: CleanupSubmission[]
   cleanupRewardedReportIds: string[]
   registerDemoCapture: (monsterId: string) => CaptureReward
+  evolveDemoMonster: (monsterId: string) => EvolutionResult
   recordDemoMissionActivity: (type: MissionActivityType, value: string) => void
   submitDemoReport: (input: CivicReportInput) => CivicReport
   advanceDemoReportStatus: (reportId: string) => boolean

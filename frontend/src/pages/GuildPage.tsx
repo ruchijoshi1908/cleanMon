@@ -26,6 +26,7 @@ import { XpProgress } from '../components/XpProgress'
 import { useGameProgress } from '../store/useGameProgress'
 import {
   demoSocialPlayers,
+  demoRaidStages,
   demoTeamChallenges,
   getDemoTeamChallengeProgress,
 } from '../services/multiplayerDemo'
@@ -79,6 +80,8 @@ export function GuildPage({ onStartEncounter }: GuildPageProps) {
         && activity.occurredAt >= raidJoinedAt
       )).length, 3)
   const raidComplete = raidProgress >= 3
+    && multiplayer.raidRewardClaimed
+  const currentRaidStage = demoRaidStages[Math.min(raidProgress, demoRaidStages.length - 1)]
 
   function submitTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -278,15 +281,41 @@ export function GuildPage({ onStartEncounter }: GuildPageProps) {
             <span><i className={raidComplete ? 'guild-raid-dot guild-raid-dot--complete' : 'guild-raid-dot'} /> {raidComplete ? 'Demo raid complete' : multiplayer.raidJoinedAt ? 'Joined · demo raid in progress' : 'Open · join to begin'}</span>
             <span>{raidProgress}/3 personal virtual encounters</span>
           </div>
+          <div className="guild-raid-stage">
+            <strong>{raidComplete ? 'All 3 stages complete' : `Stage ${Math.min(raidProgress + 1, 3)} of 3 · ${currentRaidStage.title}`}</strong>
+            <small>{raidComplete ? 'The fictional boss encounter is complete.' : currentRaidStage.objective}</small>
+          </div>
+          <ol className="guild-raid-stages" aria-label="Trash Titan demo raid stages">
+            {demoRaidStages.map((stage, index) => (
+              <li
+                className={`${index < raidProgress ? 'guild-raid-stage--complete' : ''}${!raidComplete && index === raidProgress ? ' guild-raid-stage--current' : ''}`}
+                key={stage.id}
+              >
+                <span>{index < raidProgress ? <Check size={11} /> : index + 1}</span>
+                <small>{stage.title}</small>
+              </li>
+            ))}
+          </ol>
           <div className="guild-progress guild-raid-progress" role="progressbar" aria-label="Trash Titan demo raid contribution" aria-valuenow={raidProgress} aria-valuemin={0} aria-valuemax={3}><i style={{ width: `${(raidProgress / 3) * 100}%` }} /></div>
           {raidComplete ? (
-            <div className="guild-raid-complete" role="status"><Trophy size={16} /><span><strong>Raid complete · demo</strong><small>Your local contribution reached the target. No multiplayer reward was awarded.</small></span></div>
+            <div className="guild-raid-complete" role="status">
+              <Trophy size={16} />
+              <span>
+                <strong>Raid complete · demo</strong>
+                <small>Your one-time +250 demo XP reward was awarded. {player.badges.includes('Raid Champion') ? 'Raid Champion unlocked.' : ''} No real-world cleanup was performed.</small>
+              </span>
+            </div>
           ) : multiplayer.raidJoinedAt === null ? (
             <Button onClick={joinDemoRaid}><Swords size={15} /> Join simulated raid</Button>
           ) : (
             <Button onClick={() => onStartEncounter('trash-titan')}><Sparkles size={15} /> Start virtual encounter</Button>
           )}
-          <p className="guild-reward-preview"><Zap size={12} /> Reward preview: virtual raid badge only · no team reward is issued in this demo.</p>
+          <div className="guild-raid-contribution">
+            <strong><UsersRound size={12} /> {activeTeam?.name ?? 'Solo demo contribution'}</strong>
+            <span>Demo Ranger · {raidProgress}/3 stages contributed</span>
+            <small>No other players are participating; team and boss progress are local simulation only.</small>
+          </div>
+          <p className="guild-reward-preview"><Zap size={12} /> Reward preview: +250 demo XP and Raid Champion after 3 joined virtual encounters. Awarded once only.</p>
           <p className="guild-raid-safety"><ShieldAlert size={13} /> This game encounter does not clean waste or resolve civic reports. Toxigon remains remote-report-only.</p>
         </div>
         <aside className="guild-raid-participants">

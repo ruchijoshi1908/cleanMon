@@ -1,16 +1,56 @@
-import { Award, BadgeCheck, Footprints, Leaf, ShieldCheck, Sparkles, Target, Trophy } from 'lucide-react'
+import {
+  Award,
+  BadgeCheck,
+  ClipboardList,
+  Footprints,
+  Leaf,
+  ShieldCheck,
+  Sparkles,
+  Swords,
+  Target,
+  Trophy,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import { DemoNotice } from '../components/DemoNotice'
 import { MonsterSprite } from '../components/MonsterSprite'
 import { PlayerAvatar } from '../components/PlayerAvatar'
 import { XpProgress } from '../components/XpProgress'
+import {
+  demoAchievementDefinitions,
+  getDemoAchievementProgress,
+  type DemoAchievementIcon,
+} from '../services/achievementsDemo'
 import { useGameProgress } from '../store/useGameProgress'
 
-const badgeIcons = [Footprints, Leaf, ShieldCheck, Sparkles]
-const badgeDescriptions = ['First expedition logged', 'A helping hand for nature', 'Care for the canopy', 'Curiosity leads the way']
+const badgeIcons: Record<DemoAchievementIcon, LucideIcon> = {
+  capture: Target,
+  explore: Footprints,
+  scan: Sparkles,
+  team: UsersRound,
+  raid: Swords,
+  civic: ClipboardList,
+  restore: Leaf,
+}
 
 export function ProfilePage() {
-  const { player, monsters } = useGameProgress()
+  const { player, monsters, missionActivities, multiplayer, cleanupRewardedReportIds } = useGameProgress()
   const discoveredMonsters = monsters.filter((monster) => monster.status === 'Discovered')
+  const achievements = demoAchievementDefinitions.map((achievement) => {
+    const progress = getDemoAchievementProgress(
+      achievement.id,
+      missionActivities,
+      multiplayer.activeTeamId !== null || player.badges.includes('Team Player'),
+      multiplayer.raidRewardClaimed || player.badges.includes('Raid Champion'),
+      Math.max(cleanupRewardedReportIds.length, Number(player.badges.includes('Restoration Supporter'))),
+    )
+    return {
+      ...achievement,
+      ...progress,
+      unlocked: player.badges.includes(achievement.name) || progress.unlocked,
+    }
+  })
+  const unlockedCount = achievements.filter((achievement) => achievement.unlocked).length
 
   return (
     <div className="game-page">
@@ -42,22 +82,31 @@ export function ProfilePage() {
           {discoveredMonsters.slice(0, 4).map((monster) => (
             <div className="profile-friend" key={monster.id}>
               <MonsterSprite variant={monster.color} />
-              <span>{monster.name}</span>
+              <span>{monster.name}<small className={`monster-rarity monster-rarity--${monster.rarity.toLowerCase()}`}>{monster.rarity}</small></span>
             </div>
           ))}
           {discoveredMonsters.length === 0 && <p className="profile-empty-friends">Your first field guide discoveries are waiting.</p>}
         </div>
       </section>
       <section className="profile-badges">
-        <div className="profile-section-heading"><span className="panel-heading-icon"><Award size={17} /></span><div><p>COLLECTED WITH CARE</p><h2>Achievement badges</h2></div><span className="badge-count">{player.badges.length} EARNED</span></div>
+        <div className="profile-section-heading"><span className="panel-heading-icon"><Award size={17} /></span><div><p>IN-SESSION MILESTONES · DEMO</p><h2>Achievement badges</h2></div><span className="badge-count">{unlockedCount} / {achievements.length} EARNED</span></div>
         <div className="badge-grid">
-          {player.badges.map((badge, index) => {
-            const Icon = badgeIcons[index % badgeIcons.length]
-            return <div className="badge-card" key={badge}><span className={`badge-art badge-art--${index}`}><Icon size={22} /></span><strong>{badge}</strong><small>{badgeDescriptions[index]}</small><span className="badge-earned"><Trophy size={11} /> EARNED</span></div>
+          {achievements.map((achievement, index) => {
+            const Icon = badgeIcons[achievement.icon]
+            return (
+              <div className={`badge-card${achievement.unlocked ? '' : ' badge-card--locked'}`} key={achievement.id}>
+                <span className={`badge-art badge-art--${index}`}><Icon size={22} /></span>
+                <strong>{achievement.name}</strong>
+                <small>{achievement.unlocked ? achievement.detail : achievement.requirement}</small>
+                {achievement.unlocked
+                  ? <span className="badge-earned"><Trophy size={11} /> EARNED · DEMO</span>
+                  : <span className="badge-progress">{achievement.progress}/{achievement.target} progress</span>}
+              </div>
+            )
           })}
         </div>
       </section>
-      <p className="screen-footnote">Profile stats and achievements are mock values for the CleanMon GO demo.</p>
+      <p className="screen-footnote">Levels, rarity, evolution, and achievements are simulated demo progress. Evolution, captures, and raids never change real-world waste or reports.</p>
     </div>
   )
 }

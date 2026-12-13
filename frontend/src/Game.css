@@ -681,6 +681,14 @@
   margin-top: 14px;
 }
 
+.achievement-empty {
+  margin: 0;
+  padding: 10px 0;
+  color: #829185;
+  font-size: 8px;
+  line-height: 1.5;
+}
+
 .achievement-row {
   min-height: 48px;
   display: flex;
@@ -1123,6 +1131,252 @@
   color: #d2b2ff;
   border-color: rgba(197, 160, 242, 0.19);
   background: rgba(197, 160, 242, 0.07);
+}
+
+.monster-rarity {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border: 1px solid rgba(184, 197, 186, 0.16);
+  border-radius: 4px;
+  color: #bdc9bf;
+  background: rgba(184, 197, 186, 0.05);
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.monster-rarity--uncommon {
+  color: #91dca3;
+  border-color: rgba(145, 220, 163, 0.2);
+  background: rgba(145, 220, 163, 0.06);
+}
+
+.monster-rarity--rare {
+  color: #8bc7ee;
+  border-color: rgba(139, 199, 238, 0.22);
+  background: rgba(139, 199, 238, 0.06);
+}
+
+.monster-rarity--epic {
+  color: #c09bed;
+  border-color: rgba(192, 155, 237, 0.22);
+  background: rgba(192, 155, 237, 0.06);
+}
+
+.monster-rarity--legendary {
+  color: #e2c47e;
+  border-color: rgba(226, 196, 126, 0.24);
+  background: rgba(226, 196, 126, 0.07);
+}
+
+.monster-rarity-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.monster-evolution-demo {
+  color: #76897a;
+  font-size: 6px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.monster-evolution {
+  display: grid;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(201, 239, 205, 0.07);
+}
+
+.monster-evolution-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: #c6d6c7;
+  font-size: 7px;
+}
+
+.monster-evolution-heading > span {
+  color: #8ca090;
+  font-variant-numeric: tabular-nums;
+}
+
+.monster-evolution-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(197, 230, 202, 0.09);
+}
+
+.monster-evolution-track > i {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #72cb8a, #c2e88c);
+  transition: width 180ms ease;
+}
+
+.monster-evolution > small {
+  color: #849587;
+  font-size: 6px;
+  line-height: 1.45;
+}
+
+.monster-evolution > .button {
+  min-height: 27px;
+  justify-self: start;
+  padding-inline: 8px;
+  font-size: 7px;
+}
+
+.evolution-error {
+  margin: 10px 0 0;
+  color: #f0a196;
+  font-size: 8px;
+}
+
+.evolution-overlay {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(2, 9, 5, 0.82);
+  backdrop-filter: blur(7px);
+}
+
+.evolution-success {
+  width: min(100%, 390px);
+  display: grid;
+  justify-items: center;
+  padding: 23px;
+  border: 1px solid rgba(137, 226, 153, 0.2);
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(22, 47, 29, 0.98), rgba(8, 20, 12, 0.99));
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
+  text-align: center;
+}
+
+.evolution-success-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #a4e8ae;
+  font-size: 7px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.evolution-success-art {
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  margin: 13px 0 5px;
+  border: 1px solid rgba(145, 220, 163, 0.16);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(111, 209, 137, 0.16), rgba(5, 18, 9, 0.15) 70%);
+  box-shadow: 0 0 35px rgba(111, 209, 137, 0.12);
+}
+
+.evolution-success-art .monster-scene {
+  width: 110px;
+  height: 110px;
+}
+
+.evolution-success .game-kicker {
+  margin: 7px 0;
+  color: #8edc9b;
+}
+
+.evolution-success h2 {
+  margin: 0;
+  color: #ecf4eb;
+  font-size: 19px;
+  letter-spacing: -0.035em;
+}
+
+.evolution-success h2 span {
+  color: #a2e5ad;
+}
+
+.evolution-success > p:not(.game-kicker) {
+  margin: 8px 0;
+  color: #8e9f91;
+  font-size: 8px;
+  line-height: 1.55;
+}
+
+.evolution-success-reward {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 12px;
+  color: #d9c779;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.evolution-success > .button {
+  min-height: 34px;
+  padding-inline: 14px;
+  font-size: 8px;
+}
+
+.encounter-tags {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+
+.encounter-result > .monster-rarity {
+  position: relative;
+  z-index: 1;
+  margin: 3px 0;
+}
+
+.encounter-achievement-note {
+  position: relative;
+  z-index: 1;
+  margin: 9px 0 0;
+  color: #a8e8b0;
+  font-size: 7px;
+  text-align: center;
+}
+
+.badge-card--locked {
+  border-color: rgba(201, 237, 206, 0.06);
+  opacity: 0.72;
+}
+
+.badge-card--locked .badge-art {
+  filter: grayscale(0.75);
+}
+
+.badge-progress {
+  width: fit-content;
+  display: inline-flex;
+  margin-top: 6px;
+  padding: 4px 6px;
+  border: 1px solid rgba(201, 237, 206, 0.08);
+  border-radius: 4px;
+  color: #829386;
+  font-size: 6px;
+}
+
+.profile-friend > span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
 }
 
 .field-guide-note {

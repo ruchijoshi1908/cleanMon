@@ -1,6 +1,12 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { demoMonsters, demoPlayer } from './demoGameData'
-import { DEMO_CAPTURE_XP, GameProgressContext, type CaptureReward, type MissionClaimResult } from './gameProgress'
+import {
+  DEMO_CAPTURE_XP,
+  GameProgressContext,
+  type CaptureReward,
+  type EvolutionResult,
+  type MissionClaimResult,
+} from './gameProgress'
 import type {
   CleanupSubmission,
   CleanupSubmissionInput,
@@ -10,6 +16,8 @@ import type {
   DemoPlayer,
   Monster,
 } from '../types/game'
+import { demoAchievementDefinitions, getDemoAchievementProgress } from '../services/achievementsDemo'
+import { getMonsterEvolutionProgress } from '../services/evolutionDemo'
 import {
   demoMissions,
   getMissionPeriodKey,
@@ -41,6 +49,7 @@ interface ProgressState {
   player: DemoPlayer
   monsters: Monster[]
   capturedMonsterIds: string[]
+  evolutionActivityStarts: Record<string, number>
   missionActivities: MissionActivity[]
   missionClaimedIds: string[]
   missionNotice: string | null
@@ -55,6 +64,7 @@ const initialState: ProgressState = {
   player: demoPlayer,
   monsters: demoMonsters,
   capturedMonsterIds: demoMonsters.filter((monster) => monster.status === 'Discovered').map((monster) => monster.id),
+  evolutionActivityStarts: {},
   missionActivities: [],
   missionClaimedIds: [],
   missionNotice: null,
@@ -78,9 +88,47 @@ function addDemoNotifications(
   }
 }
 
+function addPlayerXp(player: DemoPlayer, amount: number): DemoPlayer {
+  const xp = player.xp + amount
+  return {
+    ...player,
+    xp,
+    level: demoPlayer.level + Math.floor(xp / 1000) - Math.floor(demoPlayer.xp / 1000),
+    xpToNextLevel: (Math.floor(xp / 1000) + 1) * 1000,
+  }
+}
+
 export function GameProgressProvider({ children }: { children: ReactNode }) {
   const progressRef = useRef(initialState)
   const [progress, setProgress] = useState(initialState)
+
+  const unlockEligibleAchievements = useCallback((current: ProgressState): ProgressState => {
+    const newAchievements = demoAchievementDefinitions.filter((achievement) => (
+      !current.player.badges.includes(achievement.name)
+      && getDemoAchievementProgress(
+        achievement.id,
+        current.missionActivities,
+        current.multiplayer.activeTeamId !== null,
+        current.multiplayer.raidRewardClaimed,
+        current.cleanupRewardedReportIds.length,
+      ).unlocked
+    ))
+    if (!newAchievements.length) return current
+
+    return addDemoNotifications(
+      {
+        ...current,
+        player: {
+          ...current.player,
+          badges: [...current.player.badges, ...newAchievements.map((achievement) => achievement.name)],
+        },
+      },
+      ...newAchievements.map((achievement) => createDemoNotification(
+        'mission',
+        `Achievement unlocked: ${achievement.name} · demo.`,
+      )),
+    )
+  }, [])
 
   const appendMissionActivity = useCallback((
     current: ProgressState,
@@ -124,41 +172,105 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
         )
       }
     }
-    return nextProgress
-  }, [])
+    return unlockEligibleAchievements(nextProgress)
+  }, [unlockEligibleAchievements])
 
   const registerDemoCapture = useCallback((monsterId: string): CaptureReward => {
     const current = progressRef.current
     const alreadyCaptured = current.capturedMonsterIds.includes(monsterId)
     const xpReward = alreadyCaptured ? 0 : DEMO_CAPTURE_XP
-    const xp = current.player.xp + xpReward
-    const level = demoPlayer.level + Math.floor(xp / 1000) - Math.floor(demoPlayer.xp / 1000)
-    const xpToNextLevel = (Math.floor(xp / 1000) + 1) * 1000
-    const nextProgress = appendMissionActivity(current, 'encounter', monsterId)
-    const updatedProgress: ProgressState = {
-      ...nextProgress,
+    const activityProgress = appendMissionActivity(current, 'encounter', monsterId)
+    const raidJoinedAt = activityProgress.multiplayer.raidJoinedAt
+    const raidEncounters = raidJoinedAt === null
+      ? 0
+      : activityProgress.missionActivities.filter((activity) => (
+          activity.type === 'encounter'
+          && activity.value === 'trash-titan'
+          && activity.occurredAt >= raidJoinedAt
+        )).length
+    const raidRewardXp = (
+      monsterId === 'trash-titan'
+      && !current.multiplayer.raidRewardClaimed
+      && raidEncounters >= 3
+    ) ? 250 : 0
+    const raidProgress = raidRewardXp
+      ? addDemoNotifications(
+          {
+            ...activityProgress,
+            multiplayer: { ...activityProgress.multiplayer, raidRewardClaimed: true },
+          },
+          createDemoNotification('raid', 'Trash Titan demo raid complete. Your one-time +250 XP reward was added.'),
+        )
+      : activityProgress
+    const occurredAt = Date.now()
+    let updatedProgress: ProgressState = {
+      ...raidProgress,
       capturedMonsterIds: alreadyCaptured ? current.capturedMonsterIds : [...current.capturedMonsterIds, monsterId],
       monsters: alreadyCaptured
-        ? current.monsters
-        : current.monsters.map((monster) => (
+        ? raidProgress.monsters
+        : raidProgress.monsters.map((monster) => (
             monster.id === monsterId ? { ...monster, status: 'Discovered' as const } : monster
           )),
       player: {
-        ...nextProgress.player,
-        xp,
-        level,
-        xpToNextLevel,
-        monstersDiscovered: current.player.monstersDiscovered + (alreadyCaptured ? 0 : 1),
-        successfulCaptures: current.player.successfulCaptures + 1,
+        ...addPlayerXp(raidProgress.player, xpReward + raidRewardXp),
+        monstersDiscovered: raidProgress.player.monstersDiscovered + (alreadyCaptured ? 0 : 1),
+        successfulCaptures: raidProgress.player.successfulCaptures + 1,
       },
-      xpEvents: xpReward > 0
-        ? [...current.xpEvents, { amount: xpReward, occurredAt: Date.now() }]
-        : current.xpEvents,
+      xpEvents: [
+        ...raidProgress.xpEvents,
+        ...(xpReward > 0 ? [{ amount: xpReward, occurredAt }] : []),
+        ...(raidRewardXp > 0 ? [{ amount: raidRewardXp, occurredAt }] : []),
+      ],
     }
+    updatedProgress = unlockEligibleAchievements(updatedProgress)
+    const newAchievements = updatedProgress.player.badges.filter((badge) => !current.player.badges.includes(badge))
     progressRef.current = updatedProgress
     setProgress(updatedProgress)
-    return { addedToCollection: !alreadyCaptured, xpReward }
-  }, [appendMissionActivity])
+    return { addedToCollection: !alreadyCaptured, xpReward, raidRewardXp, newAchievements }
+  }, [appendMissionActivity, unlockEligibleAchievements])
+
+  const evolveDemoMonster = useCallback((monsterId: string): EvolutionResult => {
+    const current = progressRef.current
+    const monster = current.monsters.find((entry) => entry.id === monsterId)
+    if (!monster) return { evolved: false, reason: 'That demo monster is unavailable.' }
+
+    const evolution = getMonsterEvolutionProgress(
+      monster,
+      current.missionActivities,
+      current.evolutionActivityStarts[monsterId] ?? 0,
+    )
+    if (!evolution.nextStage) {
+      return { evolved: false, reason: evolution.unavailableReason ?? 'No further evolution is available.' }
+    }
+    if (!evolution.canEvolve) {
+      return { evolved: false, reason: 'Complete the displayed matching demo encounters and scans first.' }
+    }
+
+    const nextStage = evolution.nextStage
+    const rewardXp = nextStage === 'Mutant' ? 100 : 200
+    const occurredAt = Date.now()
+    let updatedProgress: ProgressState = {
+      ...current,
+      monsters: current.monsters.map((entry) => (
+        entry.id === monsterId ? { ...entry, stage: nextStage } : entry
+      )),
+      evolutionActivityStarts: {
+        ...current.evolutionActivityStarts,
+        [monsterId]: current.missionActivities.length,
+      },
+      player: addPlayerXp(current.player, rewardXp),
+      xpEvents: [...current.xpEvents, { amount: rewardXp, occurredAt }],
+      missionNotice: `${monster.name} evolved to ${nextStage} in the demo. +${rewardXp} demo XP.`,
+    }
+    updatedProgress = addDemoNotifications(
+      updatedProgress,
+      createDemoNotification('mission', `${monster.name} evolved to ${nextStage}. +${rewardXp} demo XP.`),
+    )
+    updatedProgress = unlockEligibleAchievements(updatedProgress)
+    progressRef.current = updatedProgress
+    setProgress(updatedProgress)
+    return { evolved: true, previousStage: monster.stage, nextStage, rewardXp }
+  }, [unlockEligibleAchievements])
 
   const recordDemoMissionActivity = useCallback((type: MissionActivityType, value: string) => {
     const nextProgress = appendMissionActivity(progressRef.current, type, value)
@@ -202,7 +314,7 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
     const result = createDemoCleanupSubmission(current.cleanupSubmissions, report, input)
     if (!result.submitted) return result
 
-    const updatedProgress: ProgressState = {
+    let updatedProgress: ProgressState = {
       ...current,
       cleanupSubmissions: [result.submission, ...current.cleanupSubmissions],
     }
@@ -256,10 +368,11 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       }
     }
 
+    updatedProgress = unlockEligibleAchievements(updatedProgress)
     progressRef.current = updatedProgress
     setProgress(updatedProgress)
     return true
-  }, [])
+  }, [unlockEligibleAchievements])
 
   const claimDemoMissionReward = useCallback((missionId: string): MissionClaimResult => {
     const current = progressRef.current
@@ -319,7 +432,7 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       description: 'A team created in this local demo session.',
       memberIds: [current.player.id],
     }
-    const nextProgress = addDemoNotifications(
+    let nextProgress = addDemoNotifications(
       {
         ...current,
         multiplayer: {
@@ -331,17 +444,18 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       },
       createDemoNotification('team', `Created the simulated team “${team.name}”.`),
     )
+    nextProgress = unlockEligibleAchievements(nextProgress)
     progressRef.current = nextProgress
     setProgress(nextProgress)
     return { created: true }
-  }, [])
+  }, [unlockEligibleAchievements])
 
   const joinDemoTeam = useCallback((teamId: string): boolean => {
     const current = progressRef.current
     const team = current.multiplayer.teams.find((entry) => entry.id === teamId)
     if (!team || current.multiplayer.activeTeamId !== null) return false
     const now = Date.now()
-    const nextProgress = addDemoNotifications(
+    let nextProgress = addDemoNotifications(
       {
         ...current,
         multiplayer: {
@@ -357,16 +471,17 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       },
       createDemoNotification('team', `Joined “${team.name}” in the simulated demo.`),
     )
+    nextProgress = unlockEligibleAchievements(nextProgress)
     progressRef.current = nextProgress
     setProgress(nextProgress)
     return true
-  }, [])
+  }, [unlockEligibleAchievements])
 
   const leaveDemoTeam = useCallback((): boolean => {
     const current = progressRef.current
     const team = current.multiplayer.teams.find((entry) => entry.id === current.multiplayer.activeTeamId)
     if (!team) return false
-    const nextProgress = addDemoNotifications(
+    let nextProgress = addDemoNotifications(
       {
         ...current,
         multiplayer: {
@@ -394,7 +509,7 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
     const team = current.multiplayer.teams.find((entry) => entry.id === teamId)
     if (!team || (accept && current.multiplayer.activeTeamId !== null)) return false
     const now = Date.now()
-    const nextProgress = addDemoNotifications(
+    let nextProgress = addDemoNotifications(
       {
         ...current,
         multiplayer: {
@@ -419,10 +534,11 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
         accept ? `Accepted the simulated invite to “${team.name}”.` : `Declined the simulated invite to “${team.name}”.`,
       ),
     )
+    nextProgress = unlockEligibleAchievements(nextProgress)
     progressRef.current = nextProgress
     setProgress(nextProgress)
     return true
-  }, [])
+  }, [unlockEligibleAchievements])
 
   const sendDemoFriendRequest = useCallback((playerId: string): boolean => {
     const current = progressRef.current
@@ -527,7 +643,9 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
       civicReports: progress.civicReports,
       cleanupSubmissions: progress.cleanupSubmissions,
       cleanupRewardedReportIds: progress.cleanupRewardedReportIds,
+      evolutionActivityStarts: progress.evolutionActivityStarts,
       registerDemoCapture,
+      evolveDemoMonster,
       recordDemoMissionActivity,
       submitDemoReport,
       advanceDemoReportStatus,
@@ -550,6 +668,7 @@ export function GameProgressProvider({ children }: { children: ReactNode }) {
     [
       progress,
       registerDemoCapture,
+      evolveDemoMonster,
       recordDemoMissionActivity,
       submitDemoReport,
       advanceDemoReportStatus,

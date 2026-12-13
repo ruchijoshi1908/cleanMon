@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   ArrowUpRight,
+  ClipboardList,
   Check,
   ChevronRight,
   Compass,
@@ -9,8 +10,10 @@ import {
   MapPin,
   ShieldCheck,
   Sparkles,
+  Swords,
   Target,
   Trophy,
+  UsersRound,
   Zap,
 } from 'lucide-react'
 import { Button } from '../components/Button'
@@ -19,7 +22,8 @@ import { DemoNotice } from '../components/DemoNotice'
 import { MonsterSprite } from '../components/MonsterSprite'
 import { PlayerAvatar } from '../components/PlayerAvatar'
 import { XpProgress } from '../components/XpProgress'
-import { demoAchievements, demoHotspot } from '../store/demoGameData'
+import { demoHotspot } from '../store/demoGameData'
+import { demoAchievementDefinitions } from '../services/achievementsDemo'
 import { demoMissions, getMissionProgress } from '../services/missionsDemo'
 import { useGameProgress } from '../store/useGameProgress'
 import type { GameScreen } from '../types/game'
@@ -31,6 +35,18 @@ interface DashboardPageProps {
 export function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { player, monsters, missionActivities } = useGameProgress()
   const dailyMissions = demoMissions.filter((mission) => mission.scope === 'daily').slice(0, 3)
+  const recentAchievements = demoAchievementDefinitions
+    .filter((achievement) => player.badges.includes(achievement.name))
+    .slice(-3)
+  const achievementIcons = {
+    capture: Target,
+    explore: Footprints,
+    scan: Sparkles,
+    team: UsersRound,
+    raid: Swords,
+    civic: ClipboardList,
+    restore: Leaf,
+  }
 
   return (
     <div className="game-page">
@@ -114,8 +130,8 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
         <section className="game-panel achievements-panel">
           <SectionTitle kicker="MILESTONES" title="Recent achievements" icon={<Trophy size={17} />} action="Collection" onAction={() => onNavigate('profile')} />
           <div className="achievement-list">
-            {demoAchievements.map((achievement, index) => {
-              const AchievementIcon = index === 0 ? Footprints : index === 1 ? Leaf : Sparkles
+            {recentAchievements.map((achievement, index) => {
+              const AchievementIcon = achievementIcons[achievement.icon]
               return (
                 <div className="achievement-row" key={achievement.id}>
                   <span className={`achievement-medal achievement-medal--${index}`}><AchievementIcon size={18} /></span>
@@ -124,6 +140,7 @@ export function DashboardPage({ onNavigate }: DashboardPageProps) {
                 </div>
               )
             })}
+            {!recentAchievements.length && <p className="achievement-empty">Complete demo activities to unlock badges in your profile.</p>}
           </div>
           <button className="panel-link" onClick={() => onNavigate('leaderboard')}>See the community board <ArrowUpRight size={14} /></button>
         </section>

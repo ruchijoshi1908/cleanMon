@@ -33,8 +33,21 @@ export interface DemoMultiplayerState {
   outgoingFriendRequests: string[]
   teamInvites: DemoTeamInvite[]
   raidJoinedAt: number | null
+  raidRewardClaimed: boolean
   notifications: DemoNotification[]
 }
+
+export interface DemoRaidStage {
+  id: string
+  title: string
+  objective: string
+}
+
+export const demoRaidStages: DemoRaidStage[] = [
+  { id: 'shield', title: 'Break the shield', objective: 'Complete a virtual encounter.' },
+  { id: 'core', title: 'Disrupt the core', objective: 'Complete another virtual encounter.' },
+  { id: 'final', title: 'Final signal', objective: 'Land the final virtual encounter.' },
+]
 
 export interface DemoTeamChallenge {
   id: string
@@ -135,6 +148,7 @@ export function createInitialDemoMultiplayerState(): DemoMultiplayerState {
     outgoingFriendRequests: [],
     teamInvites: [{ teamId: 'canopy-crew', fromPlayerId: 'canopy-scout' }],
     raidJoinedAt: null,
+    raidRewardClaimed: false,
     notifications: [
       {
         id: 'demo-raid-announcement',

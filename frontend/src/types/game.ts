@@ -1,6 +1,7 @@
 export type GameScreen = 'home' | 'explore' | 'scanner' | 'encounter' | 'collection' | 'leaderboard' | 'profile' | 'missions' | 'guild' | 'reports' | 'cleanup' | 'landing'
 
 export type EvolutionStage = 'Spawnling' | 'Mutant' | 'Trash Titan'
+export type MonsterRarity = 'Common' | 'Uncommon' | 'Rare' | 'Epic' | 'Legendary'
 export type DiscoveryStatus = 'Discovered' | 'Nearby' | 'Undiscovered' | 'Raid encounter'
 
 export interface DemoPlayer {
@@ -21,6 +22,7 @@ export interface Monster {
   name: string
   category: string
   stage: EvolutionStage
+  rarity: MonsterRarity
   status: DiscoveryStatus
   description: string
   color: string

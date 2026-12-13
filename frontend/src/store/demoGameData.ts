@@ -18,22 +18,16 @@ export const demoPlayer: DemoPlayer = {
   successfulCaptures: 9,
   cleanupContributions: 7,
   avatar: 'ranger',
-  badges: ['First Footsteps', 'Trail Tender', 'Canopy Keeper', 'Curious Spirit'],
+  badges: [],
 }
 
-export const demoAchievements = [
-  { id: 'first-steps', name: 'First Footsteps', detail: 'Your first expedition', icon: 'footprints' },
-  { id: 'trail-tender', name: 'Trail Tender', detail: 'A little care goes far', icon: 'sprout' },
-  { id: 'canopy-keeper', name: 'Canopy Keeper', detail: 'Guardian of green spaces', icon: 'trees' },
-]
-
 export const demoMonsters: Monster[] = [
-  { id: 'plastigon', name: 'Plastigon', category: 'Plastic waste', stage: 'Mutant', status: 'Discovered', description: 'A crinkly wanderer with a bottle-cap crest.', color: 'plastic' },
-  { id: 'rotzilla', name: 'Rotzilla', category: 'Organic waste', stage: 'Spawnling', status: 'Discovered', description: 'A compost-loving sprout with a mighty appetite.', color: 'organic' },
-  { id: 'electrox', name: 'Electrox', category: 'Electronic waste', stage: 'Mutant', status: 'Nearby', description: 'A curious little current looking for a new circuit.', color: 'electronic' },
-  { id: 'rubblehorn', name: 'Rubblehorn', category: 'Construction waste', stage: 'Spawnling', status: 'Undiscovered', description: 'A stone-backed explorer with a sturdy horn.', color: 'construction' },
-  { id: 'toxigon', name: 'Toxigon', category: 'Suspected hazardous waste', stage: 'Mutant', status: 'Undiscovered', description: 'A cautionary cloud. Remote-report only; never approach or handle.', color: 'hazard' },
-  { id: 'trash-titan', name: 'Trash Titan', category: 'Mixed waste · raid boss', stage: 'Trash Titan', status: 'Raid encounter', description: 'A legendary challenge for a whole crew of rangers.', color: 'titan' },
+  { id: 'plastigon', name: 'Plastigon', category: 'Plastic waste', stage: 'Mutant', rarity: 'Uncommon', status: 'Discovered', description: 'A crinkly wanderer with a bottle-cap crest.', color: 'plastic' },
+  { id: 'rotzilla', name: 'Rotzilla', category: 'Organic waste', stage: 'Spawnling', rarity: 'Common', status: 'Discovered', description: 'A compost-loving sprout with a mighty appetite.', color: 'organic' },
+  { id: 'electrox', name: 'Electrox', category: 'Electronic waste', stage: 'Mutant', rarity: 'Rare', status: 'Nearby', description: 'A curious little current looking for a new circuit.', color: 'electronic' },
+  { id: 'rubblehorn', name: 'Rubblehorn', category: 'Construction waste', stage: 'Spawnling', rarity: 'Common', status: 'Undiscovered', description: 'A stone-backed explorer with a sturdy horn.', color: 'construction' },
+  { id: 'toxigon', name: 'Toxigon', category: 'Suspected hazardous waste', stage: 'Mutant', rarity: 'Epic', status: 'Undiscovered', description: 'A cautionary cloud. Remote-report only; never approach or handle.', color: 'hazard' },
+  { id: 'trash-titan', name: 'Trash Titan', category: 'Mixed waste · raid boss', stage: 'Trash Titan', rarity: 'Legendary', status: 'Raid encounter', description: 'A legendary challenge for a whole crew of rangers.', color: 'titan' },
 ]
 
 function makeDemoPlayer(
